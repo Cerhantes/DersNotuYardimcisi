@@ -101,5 +101,24 @@ class Kitap(Taban):
         self.assertIn('metin içeride', c)
 
 
+class TekrarNotuKaynak(Taban):
+    """tekrar-notu kaynak.py: figs.json sayfa idx'i 0 tabanlı (ders-notu ile aynı); kıyas sayfaları kendiliğinden üretilir."""
+    def test_sayfa_sifir_tabanli_ve_kiyas_uretilir(self):
+        import subprocess
+        d = fitz.open()
+        d.new_page()
+        p = d.new_page()
+        p.insert_image(fitz.Rect(100, 100, 300, 250), stream=png((30, 60, 200), 200, 150))
+        p.insert_text((100, 270), 'Figure 1.1 A picture', fontsize=10)
+        d.save(self.pdf)
+        betik = os.path.join(KOK, 'skills', 'tekrar-notu', 'scripts', 'kaynak.py')
+        r = subprocess.run([sys.executable, '-W', 'ignore', betik, self.pdf, self.w], capture_output=True, text=True,
+                           encoding='utf-8', env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+        figs = json.load(open(os.path.join(self.w, 'figs.json')))
+        self.assertEqual(figs['1.1'][0], 1, r.stdout + r.stderr)
+        self.assertIn('AÇILACAK KIYAS SAYFALARI', r.stdout)
+        self.assertIn('KESEN YOK', r.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()

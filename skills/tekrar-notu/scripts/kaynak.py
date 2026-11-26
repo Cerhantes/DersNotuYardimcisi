@@ -6,8 +6,9 @@ python -W ignore kaynak.py <kaynak.pdf> <work> [--cap REGEX]
   <work>/metin.txt        her sayfa '===== SAYFA n =====' ile; Read ile parça parça okunur
   <work>/fig/<no>.png     gömülü görseller, altındaki (yoksa üstündeki) 'Şekil X.Y' başlığına göre adlandırılır;
                           aynı başlığa ait birden çok görsel birleştirilir
-  <work>/figs.json        {no: [sayfa, [x0,y0,x1,y1]]}  (notlib/tnlib bunu okur)
+  <work>/figs.json        {no: [sayfa idx (0 tabanlı, ders-notu ile aynı), [x0,y0,x1,y1]]}  (notlib/tnlib bunu okur)
   <work>/figsheet<k>.png  temas sayfaları — HEPSİNİ aç ve kontrol et
+  <work>/kaynak_kiyas_<k>.png  ortak/kaynak_kiyas.py: kesim | kaynak, KESEN satırları — HEPSİNİ aç
 Konsola: künye, sayfa sayısı, içindekiler (yer imleri), şekil listesi, başlıksız görseller.
 """
 import sys, re, json, os, argparse
@@ -54,7 +55,7 @@ for i, p in enumerate(doc):
         groups[num] = groups[num] | r if num in groups else r
     for num, r in groups.items():
         if num in figs: num = num + '_s%d' % (i + 1)
-        figs[num] = [i + 1, [r.x0, r.y0, r.x1, r.y1]]
+        figs[num] = [i, [r.x0, r.y0, r.x1, r.y1]]
         p.get_pixmap(clip=r, dpi=a.dpi).save(os.path.join(a.work, 'fig', num + '.png'))
 
 json.dump(figs, open(os.path.join(a.work, 'figs.json'), 'w'), indent=0)
@@ -75,3 +76,10 @@ for k in range(0, len(names), 20):
         x, y = (j % 5) * 300, (j // 5) * 260
         S.paste(im, (x + 5, y + 20)); dr.text((x + 5, y + 3), n, fill='red')
     out = os.path.join(a.work, 'figsheet%d.png' % (k // 20)); S.save(out); print('KONTROL:', out)
+
+if names:
+    import subprocess
+    kk = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'ortak', 'kaynak_kiyas.py'))
+    _r = subprocess.run([sys.executable, '-W', 'ignore', kk, a.work, a.src], capture_output=True, text=True, encoding='utf-8',
+                        env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+    print(((_r.stdout or '') + (_r.stderr or '')).rstrip())
