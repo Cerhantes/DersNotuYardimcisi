@@ -159,6 +159,23 @@ class Denetle(unittest.TestCase):
         self.assertIn('denklem sığmıyor', c)
 
 
+class SayfaFarkiCevre(unittest.TestCase):
+    """Aralıktaki sayfalarda basılı numara yoksa fark çevredeki sayfalardan bulunur."""
+    def test_cevreden_fark(self):
+        k = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, k)
+        pdf = os.path.join(k, 'b.pdf')
+        d = fitz.open()
+        for i in range(12):
+            p = d.new_page()
+            p.insert_text((50, 80), 'Body text line of page %d long enough to count.' % (i + 1), fontsize=10)
+            if i not in (5, 6):
+                p.insert_text((300, 800), str(i + 1 - 4), fontsize=9)   # PDF no − basılı no = 4
+        d.save(pdf)
+        kod, c = calistir(os.path.join(SK, 'hazirla.py'), pdf, '6-7', '--work', os.path.join(k, 'w'))
+        self.assertIn('çevredeki ±30 sayfada +4', c, c)
+
+
 class GorulenBosluk(unittest.TestCase):
     """Ölçülen sayfa altı boşluğu AÇ listesine ikinci kez yazılmaz; sayfa --gordum ile görüldüyse GÖZLE olmaz."""
     def test_bosluk_sayfasi_bir_kez_ve_gorulunce_bilgi(self):

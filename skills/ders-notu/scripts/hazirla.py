@@ -202,8 +202,17 @@ def main(argv=None):
         if len(fark) > 1 and fark.most_common(2)[1][1] > 2:
             print('  UYARI: aralıkta birden çok fark var; sınır sayfalarını metin.txt\'de doğrula')
     else:
-        print("  bu aralıkta basılı sayfa numarası bulunamadı: book_info.py'nin kitap geneli farkını kullan, "
-              "metin.txt'deki bir sayfa başlığıyla doğrula; o da yoksa raporda PDF numaralarını kullan")
+        sayfalar = sayfa_listesi(araliklar)
+        cevre = [n for n in range(max(1, min(sayfalar) - 30), min(len(d), max(sayfalar) + 30) + 1) if n not in sayfalar]
+        fark2 = sayfa_farki(d, cevre)
+        if fark2:
+            o, c = fark2.most_common(1)[0]
+            print('  bu aralıkta basılı sayfa numarası yok (taramada OCR okumamış olabilir); çevredeki ±30 sayfada +%d (%d sayfa)%s. '
+                  "Aralıktaki bir sayfa başlığıyla (metin.txt) doğrula." % (o, c, '' if len(fark2) == 1 else
+                  ', diğerleri: ' + ', '.join('+%d: %d' % fc for fc in fark2.most_common(3)[1:])))
+        else:
+            print("  bu aralıkta ve çevresindeki ±30 sayfada basılı sayfa numarası bulunamadı: book_info.py'nin kitap geneli "
+                  "farkını kullan, metin.txt'deki bir sayfa başlığıyla doğrula; o da yoksa raporda PDF numaralarını kullan")
 
     tarama = tarama_sayfalari(d, sayfa_listesi(araliklar))
     if len(tarama) * 2 >= len(sayfa_listesi(araliklar)):

@@ -69,6 +69,7 @@ _P = Paragraph
 # Olmuyorsa paragraf bütün olarak sonraki sayfaya geçer (sonraki sayfanın başında 1-2 satırlık "artık" kalmaz).
 MIN_HEAD, MIN_TAIL = 2, 3
 ZINCIR = 8   # sayfada birlikte tutulan en uzun denklem zinciri
+MATH_ORAN = 0.9   # satır içi matematiğin çevresindeki yazıya oranı (harf boyları eşitlenir)
 
 class _BP(_P):
     def split(self, aW, aH):
@@ -198,6 +199,10 @@ def Paragraph(t, *a, **k):
     if stil is not None:
         stil.spaceShrinkage = 0      # bölünmez boşluklu satırlarda reportlab'in daraltma hesabı taşmaya yol açıyor
     metin = _fix_glyphs(_baglar(_buyuk_nokta(t, stil)))
+    if stil is not None and not str(getattr(stil, 'fontName', '')).startswith('Math'):
+        # Satır içi matematik (M('…')): DejaVu Serif'in harf boyu aynı puntoda Carlito'dan ~%9–14 büyük; çevresindeki yazının
+        # MATH_ORAN'ına indirilince küçük ve büyük harfler aynı boyda görünür
+        metin = metin.replace('<font name="Math">', '<font name="Math" size="%.1f">' % (stil.fontSize * MATH_ORAN))
     p = _SigP(metin, *a, **k)
     p._sig_metin, p._sig_ek, p._sig_k = metin, a[1:], {x: y for x, y in k.items() if x != 'style'}
     return p

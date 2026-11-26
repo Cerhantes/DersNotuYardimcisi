@@ -216,5 +216,30 @@ class NotlibKaydi(unittest.TestCase):
         self.assertIn('not-sonu', kesin)
 
 
+class SatirIciMatematik(unittest.TestCase):
+    """M('…') dışında kalan formül ÖNERİ'dir; çözümlü örneğin sonuç satırı da denetlenir, adım denklemleri denetlenmez."""
+    def test_m_disi_formul_oneri(self):
+        self.assertIn('satır-içi-mat', kurallar(not_(p('Burada G(s) = 1/(s + 1) fonksiyonu analitiktir.')))[1])
+
+    def test_m_icindeki_formul_temiz(self):
+        self.assertEqual(kurallar(not_(p('Burada <font name="Math">G(s) = 1/(s + 1)</font> fonksiyonu analitiktir.'))), ([], []))
+
+    def test_cozum_sonucu_denetlenir(self):
+        c = {'t': 'cozum', 'baslik': 'Ö', 'soru': 'Soru?', 'sekil': None, 'verilen': ['a', 'b'], 'kabuller': [],
+             'adimlar': [{'metin': 'Adım:', 'denklemler': ['q = 8400 W']}], 'sonuc': ['<b>q = 8400 W</b>'], 'yorum': None}
+        self.assertIn('satır-içi-mat', kurallar(not_(c))[1])
+        c['sonuc'] = ['<b><font name="Math">q = 8400 W</font></b>']
+        self.assertNotIn('satır-içi-mat', kurallar(not_(c))[1])
+
+
+class TurkceParantez(unittest.TestCase):
+    """Türkçe harfi olmayan Türkçe açıklama ('diferansiyel denklem') İngilizce terim sanılmaz; gerçek terim yakalanır."""
+    def test_turkce_aciklama_terim_degil(self):
+        self.assertNotIn('terim', kurallar(not_(p('Zor bir problemi (diferansiyel denklem) kolay bir dile (cebir) çevirir.')))[1])
+
+    def test_ingilizce_terim_yakalanir(self):
+        self.assertIn('terim', kurallar(not_(p('Isıl iletkenlik (thermal conductivity) malzemenin özelliğidir.')))[1])
+
+
 if __name__ == '__main__':
     unittest.main()

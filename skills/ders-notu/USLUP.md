@@ -35,16 +35,17 @@ genel bir konuyu (ısı iletimi) anlatır. Örnekten içeriği değil **kalıbı
 
 ```python
 d.cozum('ÇÖZÜMLÜ ÖRNEK n.m – kısa konu adı',
-        'Soru metni, kaynaktaki gibi tam.',
+        'Soru metni, kaynaktaki gibi tam; içindeki semboller ' + M('L = 5 mm') + ' gibi.',
         d.kf('H2.11', 'Çizimin kısa açıklaması (slayt).', h=110),   # çizim yoksa None
-        ('verilenler; ...', 'istenenler'),
-        ['Sürekli rejim, tek boyutlu iletim.', 'k sabit.'],              # kabuller
+        (M('k = 1,4 W/m·K') + ', ' + M('T<sub>1</sub> − T<sub>2</sub> = 10 K'), 'ısı akısı ' + M('q″') + ' ve ısı kaybı ' + M('q')),
+        ['Sürekli rejim, tek boyutlu iletim.', M('k') + ' sabit.'],      # kabuller
         [('Fourier yasası, birim alan için:', ['q″ = k (T<sub>1</sub> − T<sub>2</sub>)/L', ('q″ = 1,4 × 10/0,005 = 2800 W/m²', '(1.2)')]),
          ('Isı kaybı:', ['q = q″ A = 2800 × 3 = 8400 W'])],             # (açıklama, [denklemler]) adımları
-        ['<b>q = 8400 W</b>'],                                           # sonuç satırları
+        ['<b>' + M('q = 8400 W') + '</b>'],                              # sonuç satırları
         yorum='Sonucun ne anlama geldiği (bir cümle).')
 ```
 
+- Adım denklemleri kendiliğinden matematik yazı tipindedir; soru, Verilen/İstenen, kabul, sonuç ve yorumdaki her formül ve sembol `M('…')` ile yazılır (yoksa düz metin yazı tipiyle çıkar, adım denklemlerinden farklı görünür).
 - Tek işlemlik adımlar birleştirilir; ana kaynaktaki ara denklemler atlanmaz.
 - Kaynakta yazmayan kabul ve yorumlar raporda "benim eklediklerim" olarak listelenir.
 - Kısa, tek hesaplık bir örnek için eski kısa kutu da kullanılabilir:
@@ -101,7 +102,7 @@ Kütüphane bölünmeleri çoğunlukla kendisi yönetir; yazarken şu dördüne 
 - Her h1 bölümü `ozet` kutusuyla kapanır.
 - Not sonu: `d.h1('Genel Tekrar ve Kendini Sına')` → bütün notun özeti (`ozet`, `title='TÜM NOTUN ÖZETİ'`, her madde `'<b>Konu:</b> özet'`)
   → `d.begin_keep()` + `d.h3('Kendini Sına (cevaplar notun içinde)')` + numaralı sorular + `d.end_keep()`.
-- Kendini Sına soruları kavram ("… neden …?"), karşılaştırma ("… ile … farkı nedir?") ve sayısal ("… bulun.") soruların karışımı. Cevapları notta olmalı.
+- Kendini Sına soruları kavram ("… neden …?"), karşılaştırma ("… ile … farkı nedir?") ve sayısal ("… bulun.") soruların karışımı. Kavram ve karşılaştırma sorularının cevabı notun metninde bulunur. Sayısal sorunun sonucu notta birebir yoksa (yeni değerlerle bir hesap) sorunun sonuna kısa cevabı yazılır: `… bulun. (Cevap: üç sıfır sonsuzda; kutuplar 0, 0, −4)`; yalnız yöntemin notta olması yetmez.
 
 ## Kapak
 

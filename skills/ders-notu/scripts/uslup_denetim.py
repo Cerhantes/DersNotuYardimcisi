@@ -62,6 +62,10 @@ KESME_BIRIM = re.compile(r'(\d\s?°C)(' + EK[3:-1] + r')\b')
 
 TEKRAR_BASLIK = re.compile(r'(?i)genel tekrar|kendini sına')
 
+# Matematik yazı tipine geçmemiş formül: M('…') dışında 'G(s) = 1', 's = σ + jω', 'T1 = 10 K'
+MATH_FONT = re.compile(r'<font\s+name="Math[^"]*"[^>]*>.*?</font>', re.S)
+FORMUL = re.compile(r'(?<![\w/])([A-Za-zα-ωΑ-ΩΔ∂][A-Za-z0-9α-ω′″]{0,4}(?:\([^()\s]{1,10}\))?)\s?[=≈≤≥]\s?[−\-+]?[\w(α-ω∞]')
+
 # ---------------------------------------------------------------- kurallar (ÖNERİ)
 INGILIZCE_EK = re.compile(r'(tion|sion|ity|ness|ment|ance|ence|ing|ism|ure|ics|ivity|ance|ency|ogy|ysis)$')
 PARANTEZ = re.compile(r'\(([A-Za-z][A-Za-z \-]{2,48})\)')
@@ -73,15 +77,26 @@ ETIKET_HARIC = {'figure', 'fig', 'table', 'note', 'from', 'with', 'that', 'this'
                 'where', 'which', 'each', 'both', 'between', 'through', 'along', 'line', 'lines', 'curve', 'curves'}
 
 
+# Türkçede olmayan harf ve harf öbekleri, İngilizce bağlaçlar ve sık terim kelimeleri: Türkçe harfi olmayan Türkçe
+# ifadeyi ('diferansiyel denklem') İngilizceden ayırır
+INGILIZCE_IZ = re.compile(r'[qwx]|th|ph|sh|ch|ck|ee|oo|ou|ea|ae|ie|gh|wh|^(of|the|and|for|to|in|on|at|by)$')
+INGILIZCE_KELIME = {'simple', 'pole', 'order', 'zero', 'point', 'rate', 'number', 'value', 'mode', 'loss', 'time', 'state',
+                    'response', 'system', 'control', 'gain', 'root', 'signal', 'stress', 'strain', 'load', 'model', 'plane',
+                    'force', 'mass', 'heat', 'wall', 'free', 'open', 'closed', 'loop', 'feed', 'step', 'single', 'double'}
+
+
 def ingilizce_mi(s):
-    """Parantez içi İngilizce terim mi? (Türkçe harf yok; iki+ kelime ya da İngilizce son ek)."""
+    """Parantez içi İngilizce terim mi? (Türkçe harf yok; İngilizce iz taşıyan iki+ kelime ya da İngilizce son ek)."""
     if re.search('[çğıöşüÇĞİÖŞÜ]', s):
         return False
     kel = s.split()
     if any(TURKCE_KELIME.search(k) for k in kel):
         return False
+    iz = any(INGILIZCE_IZ.search(k.lower()) or INGILIZCE_EK.search(k.lower()) or k.lower().rstrip('s') in INGILIZCE_KELIME for k in kel)
     if len(kel) >= 2:
-        return all(re.fullmatch(r'[A-Za-z\-]+', k) for k in kel) and any(len(k) > 3 for k in kel)
+        return all(re.fullmatch(r'[A-Za-z\-]+', k) for k in kel) and any(len(k) > 3 for k in kel) and iz
+    if '-' in s:   # 'single-valued': tireli tek kelime parçalarına göre
+        return ingilizce_mi(s.replace('-', ' '))
     return bool(INGILIZCE_EK.search(s.lower())) and len(s) > 5
 
 
@@ -271,7 +286,15 @@ def denetle(kayit, etiketler=None):
                         continue
                     tanitilan[anahtar] = (yer, tanimda)
                     if not once.endswith('</b>'):
-                        O('terim', yer, '"%s" terimi kalın yazılmadan tanıtılmış → <b>Türkçe terim</b> (%s)' % (alinti(duz(once[-40:])), ing))
+                        O('terim', yer, '"…%s" terimi kalın yazılmadan tanıtılmış → <b>Türkçe terim</b> (%s)' % (' '.join(duz(once).split()[-5:]), ing))
+        mat = [ham for tur, ham in metinler(o) if tur == 'nesir'] + (list(o['sonuc']) if o['t'] == 'cozum' else [])
+        if o['t'] not in ('h1', 'h2', 'h3'):
+            for ham in mat:
+                m = FORMUL.search(duz(MATH_FONT.sub(' ', ham or '')))
+                if m:
+                    O('satır-içi-mat', yer, '"%s" → formül M("…") ile yazılmamış, düz metin yazı tipiyle çıkar (çözümlü örnekte soru, '
+                      'Verilen, kabul, sonuç ve yorum dahil)' % alinti(duz(MATH_FONT.sub(' ', ham)), m))
+                    break
         if o['t'] == 'p':
             t = duz(o['metin'])
             n = len(CUMLE.findall(KISALTMA.sub('KISALTMA', t)))
