@@ -138,5 +138,50 @@ class Rapor(Taban):
         self.assertIn('BELGEDE YALNIZ ANILMIŞ', c)
 
 
+class TireliVeGozle(Taban):
+    """Tireli kitap numaraları ('2-1') ve kaynak görüntüsünden yazılan gözle kaydı."""
+    def gozle(self, *satir):
+        yol = os.path.join(self.k, 'gozle.txt')
+        with open(yol, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(satir) + '\n')
+        return yol
+
+    def test_tireli_numara_tanınır(self):
+        pdf(self.src, ['cos θ + j sin θ = e^jθ (2-1)', 'cos θ = (e^jθ + e^−jθ)/2', '(2-2)'])
+        pdf(self.out, ['cos θ + j sin θ = e^jθ (2-1)'])
+        kod, c = self.calistir()
+        self.assertEqual(kod, 1, c)
+        self.assertIn('YOK: 2-2', c)
+
+    def test_noktali_kitapta_tireli_ifade_numara_sayilmaz(self):
+        pdf(self.src, ['q = k (2.1)', 'x = y + (1-2)'])
+        self.assertEqual(sorted(dk.kaynak_numaralari(self.src)), ['2.1'])
+        pdf(self.out, ['q = k (2.1)', 'aralık (3-4) arasında'])
+        g, anilan = dk.not_numaralari(self.out)
+        self.assertEqual(anilan, set())
+
+    def test_gozle_kaydi_ocrda_olmayan_numarayi_ekler(self):
+        pdf(self.src, ['OCR metni, denklem okunmamış', 'x = y (2-4)'])
+        pdf(self.out, ['cos θ + j sin θ = e^jθ (2-1)'])
+        dis = self.gozle('2-4: Bölüm 2-3, kullanıcı kapsam dışı bıraktı')
+        kod, c = self.calistir('--gozle', self.gozle('2-1', '2-2–3'), '--disarida', dis)
+        self.assertEqual(kod, 1, c)
+        self.assertIn('YOK: 2-2, 2-3', c)
+
+    def test_gozle_kaydi_tamamsa_gecer(self):
+        pdf(self.src, ['OCR metni'])
+        pdf(self.out, ['a = b (2-1)', 'c = d (2-2)'])
+        kod, c = self.calistir('--gozle', self.gozle('(2-1)', '2-2'))
+        self.assertEqual(kod, 0, c)
+        self.assertIn('DENKLEM KAPSAMI TAMAM', c)
+
+    def test_numarasiz_gozle_kaydi_kodu_2_kapatir(self):
+        pdf(self.src, ['Slayt metni'])
+        pdf(self.out, ['x = 1'])
+        kod, c = self.calistir('--gozle', self.gozle('numarasız: 3 denklem, hepsi notta'))
+        self.assertEqual(kod, 0, c)
+        self.assertIn('GÖZLE KAYDI', c)
+
+
 if __name__ == '__main__':
     unittest.main()

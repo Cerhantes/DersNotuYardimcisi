@@ -14,6 +14,10 @@ Kullanım:
   4. sayfa_fark.py      AÇILACAK sayfalar, TAŞMA, BÖLÜNMÜŞ HÜCRE?
 --disarida denklem_kapsam.py'ye, --haric sekil_atif.py'ye geçer (her satırda gerekçe).
 --gordum sayfa_fark.py'ye geçer: önceki AÇ listesindeki sayfaların hepsi açıldı. Verilmezse o sayfalar yeniden listelenir.
+<work>/denklem_gozle.txt varsa denklem_kapsam.py'ye --gozle ile geçer: kaynağın sayfa görüntülerinde görülen numaralı
+denklemler (satır başına bir numara; numarasızsa 'numarasız: <adet> denklem ...'). Kaynakta numaralı denklem
+bulunamadıysa ya da kaynak taranmışsa (OCR denklemleri eksik okur) bu dosya yazılmadan denklem kapsamı GÖZLE kalır.
+Ölçülen sayfa altı boşluğu görülmemiş sayfadaysa GÖZLE'dir; sayfa --gordum ile görüldüyse bilgi olarak kalır.
 Çıkış kodu: 0 otomatik denetimler temiz, 1 engel var, 2 kaynak gözle karşılaştırılmalı (numaralı denklem bulunamadı).
 Otomatik denetimler temiz olsa bile AÇILACAK sayfalara gözle bakılmadan belge teslim edilmez.
 """
@@ -64,6 +68,30 @@ def olculen_bosluklar(pdf, esik=OLCULEN_ESIK):
             continue                             # sonraki sayfa yeni bölüm (h1)
         out.append((i + 1, round(bos, 1)))
     return out
+
+
+def taranmis(kaynak, ilk, son):
+    """Aralığın en az yarısı tek tarama resmi mi (hazirla.py'deki ölçüt)?"""
+    import pymupdf as fitz
+    sys.path.insert(0, BURASI)
+    import hazirla
+    d = fitz.open(kaynak)
+    sayfalar = [n for n in range(ilk, son + 1) if n <= len(d)]
+    return bool(sayfalar) and len(hazirla.tarama_sayfalari(d, sayfalar)) * 2 >= len(sayfalar)
+
+
+def gorulen_sayfalar(pdf, work):
+    """sayfa_fark.py'nin kaydına göre görülmüş sayılan sayfa numaraları."""
+    import pymupdf as fitz
+    yol = os.path.join(work, '.sayfa_fark.json')
+    if not os.path.exists(yol):
+        return set()
+    with open(yol, encoding='utf-8') as f:
+        gorulen = set(json.load(f).get('gorulen', []))
+    sys.path.insert(0, ORTAK)
+    import sayfa_fark
+    d = fitz.open(pdf)
+    return {i + 1 for i, p in enumerate(d) if sayfa_fark.imza(p) in gorulen}
 
 
 def konum_sozleri(work, dizilen):
@@ -148,16 +176,25 @@ def main(argv=None):
         m = re.search(r'(\d+) KESİN', c)
         engel.append('üslup: %s KESİN' % (m.group(1) if m else '?'))
 
+    gozle_kayit = os.path.join(a.work, 'denklem_gozle.txt')
+    kayit_var = os.path.exists(gozle_kayit)
+    kayit_istegi = ('kaynağın her sayfasını görüntü olarak aç, her denklemi betikle tek tek karşılaştır; gördüğün her '
+                    'numaralı denklemi %s dosyasına satır başına bir numara yaz (numarasızsa "numarasız: <adet> denklem, '
+                    'hepsi notta"), denetle notla karşılaştırır' % gozle_kayit)
     for x in a.aralik:
         m = re.fullmatch(r'(\d+)-(\d+)', x)
         if not m:
             sys.exit('Aralık biçimi ilk-son olmalı: %s' % x)
         ek = ['--disarida', a.disarida] if a.disarida else []
+        ek += ['--gozle', gozle_kayit] if kayit_var else []
         kod, c = calistir('2. DENKLEM KAPSAMI (kaynak %s)' % x, os.path.join(ORTAK, 'denklem_kapsam.py'),
                           a.kaynak, a.pdf, '--from', m.group(1), '--to', m.group(2), *ek)
+        if not kayit_var and taranmis(a.kaynak, int(m.group(1)), int(m.group(2))):
+            gozle.append('kaynak %s taranmış: OCR denklemlerin çoğunu okumaz, bulunan numaralar eksik olabilir → %s'
+                         % (x, kayit_istegi))
         if kod == 2:
-            gozle.append('kaynak %s: numaralı denklem bulunamadı → kaynağın her sayfasını görüntü olarak aç, her denklemi '
-                         'betikle tek tek karşılaştır' % x)
+            if kayit_var or not taranmis(a.kaynak, int(m.group(1)), int(m.group(2))):
+                gozle.append('kaynak %s: numaralı denklem bulunamadı → %s' % (x, kayit_istegi))
         elif kod:
             satir = [l.split(':')[0] for l in c.splitlines() if l.startswith(('YOK', 'YALNIZ', 'GEREKÇESİZ'))]
             engel.append('denklem kapsamı %s: %s' % (x, ', '.join(satir)))
@@ -177,17 +214,18 @@ def main(argv=None):
         gozle.append('BÖLÜNMÜŞ HÜCRE? satırındaki tablolara bak')
     m = re.search(r'AÇILACAK: (.*)', c)
     acilacak = m.group(1) if m and not m.group(1).startswith('yok') else ''
+    gorulen = gorulen_sayfalar(a.pdf, a.work)
 
     print('\n=== 5. ÖLÇÜLEN BOŞLUK (sayfa altı, ≥ %.1f cm, yeni bölümden önce değil)' % OLCULEN_ESIK)
     olc = olculen_bosluklar(a.pdf)
     for sayfa, b in olc:
-        print('BOŞLUK (ölçülen): s.%d altında %.1f cm' % (sayfa, b))
+        print('BOŞLUK (ölçülen): s.%d altında %.1f cm%s' % (sayfa, b, ' (sayfa görüldü, bilgi)' if sayfa in gorulen else ''))
     if not olc:
         print('temiz')
-    else:
+    yeni_bosluk = [s for s, _ in olc if s not in gorulen]   # görülmemiş sayfa zaten AÇ listesinde
+    if yeni_bosluk:
         gozle.append('ölçülen sayfa altı boşluğu: %s → sayfaya bak; nedeni başlık, kutu, formül grubu ya da şekilse '
-                     'DUZEN.md › Büyük boşluk' % ', '.join('s.%d' % s for s, _ in olc))
-        acilacak = (acilacak + ' ' if acilacak else '') + ' '.join('rv%d.png' % s for s, _ in olc)
+                     'DUZEN.md › Büyük boşluk' % ', '.join('s.%d' % s for s in yeni_bosluk))
 
     print('\n=== SONUÇ')
     if not a.kaynak:

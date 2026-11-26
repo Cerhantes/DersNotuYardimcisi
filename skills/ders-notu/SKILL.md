@@ -22,7 +22,7 @@ Bir ders kitabı PDF'inin verilen sayfa aralığından, konuyu **sıfırdan öğ
 | Dosya | Ne zaman |
 |---|---|
 | `$SK/USLUP.md` + `$SK/examples/ornek_ders_notu.py` | **Her işte**, içerik betiğini yazmadan önce, baştan sona |
-| `$SK/SEKIL.md` | `hazirla.py` `UYARI`/`ŞEKİL BAŞLIĞI BULUNAMADI`/`NUMARASIZ BELGE` dedi (ders slaytı: şekiller `slayt_sekil.py` ile parça parça kesilir; `TARANMIŞ BELGE`de `kaynak_p*.png` görsellerinde şekil yoksa gerekmez), temas sayfasında kötü kesim gördün, `KENAR` satırı var ya da bir şekli elle kesmen gerekiyor |
+| `$SK/SEKIL.md` | `hazirla.py` `UYARI`/`ŞEKİL BAŞLIĞI BULUNAMADI`/`NUMARASIZ BELGE` dedi (ders slaytı: şekiller `slayt_sekil.py` ile parça parça kesilir), temas sayfasında kötü kesim gördün, `KENAR` satırı var ya da bir şekli elle kesmen gerekiyor. `TARANMIŞ, ŞEKİL BAŞLIĞI YOK` (çıkış kodu 2) derse önce `kaynak_p*.png` görsellerine bak: şekil yoksa SEKIL.md, `figs.json`, temas sayfası ve `--sekil-kaydet` gerekmez; şekil varsa oku |
 | `$SK/DUZEN.md` | Derleme `UYARI`/`ELLE DÜZENLENECEK` bastı, `denetle.py` `TAŞMA`/`BÖLÜNMÜŞ HÜCRE?`/`BOŞLUK` dedi, sayfa görselinde düzen sorunu gördün ya da renk seçeceksin |
 
 Tetikleyici durum oluştuğunda dosyayı açmadan düzeltmeye girişme: oradaki yol çoğu zaman kısadır ve tahminle yapılan düzeltme yeni sorun açar.
@@ -78,6 +78,7 @@ Skill, Claude Code hangi klasörde açılmış olursa olsun aynı çalışır; �
    - `PYTHONPATH=$SK/scripts $PY -W ignore <work>/<konu>.py <work>/out.pdf <work>`
    - Düzeltmeyi içerik betiğinde `Edit` ile yap, betiği baştan `Write` etme (uzun betikte en pahalı kalem çıktıdır). Bağlam sıkıştırıldıysa kaynak metni baştan okuma: yalnız yazacağın ya da düzelteceğin yerin `===== PDF sayfa N` bloklarını oku. Açtığın görseli, dosyası değişmedikçe yeniden açma.
    - `$PY -W ignore $SK/scripts/denetle.py <work>/out.pdf <work> --kaynak $B --aralik <ilk-son> [...]` → üslup, denklem kapsamı (kaynakla ve belge içi), şekil atfı, sayfa farkı; her aracın çıktısı kendi başlığı altında, sonda `ENGEL` / `GÖZLE` / `AÇ` satırları.
+   - Kaynak taranmışsa ya da numaralı denklem bulunamadıysa denklem kapsamı `GÖZLE` kalır: kaynak sayfa görüntülerindeki denklemleri notla tek tek karşılaştır, gördüğün her numaralı denklemi `<work>/denklem_gozle.txt`'ye satır başına bir numara yaz (kitabın biçimiyle: `2-1`; numarasızsa `numarasız: <adet> denklem, hepsi notta`). Sonraki `denetle.py` bu numaraları notla karşılaştırır; eksik olan `YOK` olarak `ENGEL` olur.
    - `ENGEL` satırlarını gider, yeniden derle, yeniden denetle. `ÖNERİ` satırlarına bak, yerindeyse düzelt. `ANILAN AMA YOK`: ya şekli ekle ya da atfı kaldır/yeniden yaz (`3-13a` gibi alt şekil atfı `3-13`'e sayılır). `VAR AMA ANILMAMIŞ` bilgi içindir: şekle metinde numarayla atıf ekle. Derleme `UYARI` bastıysa ya da `TAŞMA`/`BÖLÜNMÜŞ HÜCRE?`/`BOŞLUK` varsa **DUZEN.md'yi oku**.
    - **Ölçü, o işteki ana kaynaktır.** Kullanıcı hoca notlarını ana kaynak dediyse kitap değil onlar karşılaştırılır: `--kaynak` o dosyadır; birden çok dosyaysa her biri için `$SK/../../ortak/denklem_kapsam.py <kaynak> <work>/out.pdf --from <ilk> --to <son>` ayrıca çalıştırılır.
    - Yalnız kullanıcının kapsam dışı bıraktığı alt bölümler dışarıda kalır: denklemler `--disarida <dosya>`, şekiller `--haric <dosya>` ile, her satırda gerekçesiyle; raporda yazılır. Önemsiz görmek gerekçe değildir.
@@ -90,7 +91,7 @@ Skill, Claude Code hangi klasörde açılmış olursa olsun aynı çalışır; �
 Hepsi sağlanmadan belge teslim edilmez ve "bitti" denmez:
 
 - [ ] `denetle.py` son çalıştırmada **ENGEL** satırı vermedi: üslup `KESİN` listesi, denklem kapsamında `YOK` ve `YALNIZ ANILMIŞ`, belge içi `BELGEDE YALNIZ ANILMIŞ`, şekil atfında `ANILAN AMA YOK` boş; `TAŞMA` ve 6 cm'den büyük sayfa altı boşluğu yok.
-- [ ] Denklem kapsamı çıkış kodu 2 verdiyse ya da kaynağın denklemleri numarasızsa (slayt, görsel denklem) araç güvence vermez: ana kaynağın her sayfası görüntü olarak açıldı ve her denklem betikle tek tek karşılaştırıldı.
+- [ ] Denklem kapsamı çıkış kodu 2 verdiyse, kaynak taranmışsa ya da kaynağın denklemleri numarasızsa (slayt, görsel denklem) araç güvence vermez: ana kaynağın her sayfası görüntü olarak açıldı, her denklem betikle tek tek karşılaştırıldı ve görülen numaralar `denklem_gozle.txt`'ye yazıldı.
 - [ ] Dışarıda bırakılan her denklem ve şekil kullanıcının kapsam dışı bıraktığı bir alt bölümdendir ve gerekçesi dosyada yazılıdır.
 - [ ] Şekil temas sayfalarının hepsi açıldı ve temiz (ya da şekiller envanterden geldi).
 - [ ] İlk derlemede bütün sayfa görselleri, sonrakilerde her `AÇ` listesi açıldı. Görüntü aracının sonucu boş ya da `media removed` dönerse o görsel görülmemiş sayılır: yeniden aç; görmediğin sayfa için "temiz" deme.

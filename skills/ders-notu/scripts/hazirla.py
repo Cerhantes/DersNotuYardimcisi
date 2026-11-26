@@ -14,7 +14,8 @@ Sırayla:
 Gözle kontrolde durur: temas sayfalarını ve KENAR satırlarını açmak hâlâ şarttır. Düzeltmeden sonra
 crop_figs.py doğrudan yeniden çalıştırılır (bkz. SEKIL.md); bu betik yeniden çalıştırılırsa split.json ve
 over.json korunur.
-Çıkış kodu: 0 hazır, 1 kontrol edilecek UYARI var ya da şekil başlığı bulunamadı.
+Çıkış kodu: 0 hazır, 1 kontrol edilecek UYARI var ya da şekil başlığı bulunamadı, 2 taranmış aralıkta şekil başlığı
+yok: kaynak_p*.png görsellerine bak, şekil yoksa şekilsiz devam et (hata değil).
 """
 import argparse, collections, json, os, re, subprocess, sys
 import pymupdf as fitz
@@ -237,6 +238,11 @@ def main(argv=None):
             print('NUMARASIZ BELGE (slayt / ders notu): şekiller resim parçalarından toplanır, her parça ayrı kesilip birleştirilir:')
             print('  %s -W ignore %s %s %s %s' % ('$PY', os.path.join(BURASI, 'slayt_sekil.py'), a.kaynak, a.work, ' '.join(a.araliklar)))
             print('  Ardından SEKIL.md › Numarasız slayt belgeleri.')
+        if len(tarama) * 2 >= len(sayfa_listesi(araliklar)):
+            print('\nTARANMIŞ, ŞEKİL BAŞLIĞI YOK: kaynak_p*.png görsellerine bak (denklemler için zaten açılacak).')
+            print('  Şekil yoksa: SEKIL.md, figs.json, temas sayfası ve --sekil-kaydet gerekmez; içerik betiğine geç.')
+            print('  Şekil varsa: SEKIL.md › over.json ile elle kes (OCR başlığı okumamış olabilir; --cap ile de dene).')
+            return 2
         return 1
     bayrak = [str(x) for kv in secim.items() for x in kv]
     print('  detect_figs.py ' + (' '.join(('"%s"' % x if ' ' in x or '\\' in x else x) for x in bayrak) or '(varsayılan bayraklar)'))

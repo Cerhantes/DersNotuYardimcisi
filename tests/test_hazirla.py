@@ -1,6 +1,6 @@
 """hazirla.py: şekil bayraklarını aralığın sayfalarından doğru seçer; tek komutta metin + kesim üretir.
 denetle.py: engelleri toplar, çıkış koduyla bildirir."""
-import argparse, contextlib, io, json, os, shutil, subprocess, sys, tempfile, unittest
+import argparse, contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unittest
 import pymupdf as fitz
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -157,6 +157,29 @@ class Denetle(unittest.TestCase):
         self.assertIn('denklem sığmıyor', c)
 
 
+class GorulenBosluk(unittest.TestCase):
+    """Ölçülen sayfa altı boşluğu AÇ listesine ikinci kez yazılmaz; sayfa --gordum ile görüldüyse GÖZLE olmaz."""
+    def test_bosluk_sayfasi_bir_kez_ve_gorulunce_bilgi(self):
+        k = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, k)
+        pdf = os.path.join(k, 'out.pdf')
+        d = fitz.open()
+        for i in range(5):
+            p = d.new_page()
+            son = 300 if i == 2 else 740
+            for y in range(100, son, 14):
+                p.insert_text((50, y), 'Satır %d sayfa %d' % (y, i + 1), fontsize=10)
+        d.save(pdf); d.close()
+        kod, c = calistir(os.path.join(SK, 'denetle.py'), pdf, k)
+        ac = re.search(r'AÇ \(görülmemiş sayfalar\): (.*)', c).group(1).split()
+        self.assertEqual(ac.count('rv3.png'), 1, c)
+        self.assertIn('GÖZLE: ölçülen sayfa altı boşluğu: s.3', c)
+        kod, c = calistir(os.path.join(SK, 'denetle.py'), pdf, k, '--gordum')
+        self.assertIn('(sayfa görüldü, bilgi)', c)
+        self.assertNotIn('ölçülen sayfa altı boşluğu', c)
+        self.assertNotIn('AÇ (görülmemiş', c)
+
+
 class TaranmisKitap(unittest.TestCase):
     """Her sayfası tek tarama resmi + OCR metni olan kitap slayt sanılmaz; kaynak sayfa görselleri üretilir."""
     def setUp(self):
@@ -182,6 +205,34 @@ class TaranmisKitap(unittest.TestCase):
         self.assertNotIn('NUMARASIZ BELGE', c, c)
         for n in (1, 2, 3):
             self.assertTrue(os.path.exists(os.path.join(self.work, 'kaynak_p%d.png' % n)), c)
+
+    def test_sekil_basligi_yoksa_kod_2_ve_sonraki_adim(self):
+        kod, c = calistir(os.path.join(SK, 'hazirla.py'), self.pdf, '1-3', '--work', self.work)
+        self.assertEqual(kod, 2, c)
+        self.assertIn('TARANMIŞ, ŞEKİL BAŞLIĞI YOK', c)
+        self.assertIn('içerik betiğine geç', c)
+
+    def test_denetle_taranmis_kaynakta_gozle_kaydi_ister(self):
+        sys.path.insert(0, SK)
+        import notlib
+        w = os.path.join(self.k, 'dn')
+        os.makedirs(w)
+        d = notlib.Doc(os.path.join(w, 'out.pdf'), 'A', 'B', 'C', w, 'Kaynak: X')
+        d.h1('Bölüm'); d.p('Metin.'); d.eq('a = b', '(2-1)')
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            d.make()
+        arg = (os.path.join(SK, 'denetle.py'), os.path.join(w, 'out.pdf'), w, '--kaynak', self.pdf, '--aralik', '1-3')
+        kod, c = calistir(*arg)
+        self.assertIn('GÖZLE: kaynak 1-3 taranmış', c)
+        with open(os.path.join(w, 'denklem_gozle.txt'), 'w', encoding='utf-8') as f:
+            f.write('2-1\n2-2\n')
+        kod, c = calistir(*arg)
+        self.assertIn('ENGEL: denklem kapsamı 1-3: YOK', c)
+        with open(os.path.join(w, 'denklem_gozle.txt'), 'w', encoding='utf-8') as f:
+            f.write('2-1\n')
+        kod, c = calistir(*arg)
+        self.assertNotIn('taranmış', c.split('=== SONUÇ')[-1])
+        self.assertNotIn('denklem kapsamı', c.split('=== SONUÇ')[-1])
 
     def test_sekilsiz_aralikta_doc_figs_json_istemez(self):
         sys.path.insert(0, SK)
