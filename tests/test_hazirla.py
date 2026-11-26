@@ -106,6 +106,8 @@ class UcanUca(unittest.TestCase):
         figs = json.load(open(os.path.join(self.work, 'figs.json')))
         self.assertEqual(sorted(figs), ['1.1', '1.2', '1.3'])
         self.assertTrue(os.path.exists(os.path.join(self.work, 'sheet_0.png')))
+        self.assertIn('AÇILACAK KIYAS SAYFALARI', c, c)
+        self.assertTrue(os.path.exists(os.path.join(self.work, 'kaynak_kiyas_0.png')))
         # gözden geçirilip envantere kaydedilince ikinci iş tespit/kesim yapmadan alır
         calistir(os.path.join(KOK, 'ortak', 'envanter.py'), self.pdf, '--sekil-kaydet', self.work)
         w2 = os.path.join(self.k, 'w2')

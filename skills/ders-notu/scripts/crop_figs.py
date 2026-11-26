@@ -1,5 +1,5 @@
 # det.json'daki kümelerden şekilleri 220 dpi PNG olarak keser, figs.json yazar ve kontrol için
-# temas sayfaları (contact sheet) üretir.
+# temas sayfaları (contact sheet) üretir; sonra ortak/kaynak_kiyas.py ile kaynak kıyas sayfalarını ve KESEN satırlarını.
 # Kullanım: python -W ignore crop_figs.py <kitap.pdf> <work> [--cap-above]
 #   --cap-above: kitapta şekil başlığı şeklin ÜSTÜNDE (varsayılan: altında ya da yanında)
 # Kümeler otomatik seçilir (pick()): her küme en yakın başlığa atanır; başlıktan şekle doğru olmayan
@@ -146,3 +146,9 @@ for part in range(0, len(names), 12):
     sheet.save(os.path.join(W, f'sheet_{part // 12}.png'))
 print(len(figs), 'şekil;', (len(names) + 11) // 12, 'temas sayfası ->', W)
 for w in warn: print('UYARI', w)
+
+import subprocess
+_kk = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'ortak', 'kaynak_kiyas.py'))
+_r = subprocess.run([sys.executable, '-W', 'ignore', _kk, W, src], capture_output=True, text=True, encoding='utf-8',
+                    env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+print(((_r.stdout or '') + (_r.stderr or '')).rstrip())

@@ -15,11 +15,12 @@ parcalar.json: {"17b": [16, [[x0, y0, x1, y1], ...]], ...}
     Gözden geçirirken: istenmeyen slaytı sil, slayttaki istenmeyen parçayı listeden çıkar, resim olmayan (vektör)
     bir çizim için kutusunu elle ekle; sonra --parcalar ile yeniden çalıştır.
 Çıktı: <work>/fig/<no>.png (çok parçalıysa parçalar ayrıca <work>/fig/<no>/), <work>/figs.json (notlib'in beklediği biçim: {no: [sayfa idx, birleşik kutu]}),
-       <work>/sheet_*.png temas sayfaları (her şeklin adı ve parça sayısıyla).
+       <work>/sheet_*.png temas sayfaları (her şeklin adı ve parça sayısıyla), <work>/kaynak_kiyas_*.png kaynak kıyas sayfaları
+       (ortak/kaynak_kiyas.py: kesim | kaynak, kırmızı = parça kutuları; parça kutusu gömülü resmi kesiyorsa KESEN satırı).
 Slayt zemini: sayfanın en az %12'sini kaplayan, beyaz olmayan dolgulu dikdörtgen. Hiç yoksa sayfanın tamamı tek slayt sayılır.
 Süs: aralıktaki sayfaların en az %30'unda tekrar eden resim (altıgen süsler, logo) ya da 500 pt²'den küçük resim.
 """
-import argparse, collections, json, os, re, shutil, sys
+import argparse, collections, json, os, re, shutil, subprocess, sys
 import pymupdf as fitz
 from PIL import Image, ImageChops, ImageDraw
 
@@ -200,6 +201,11 @@ def main(argv=None):
             os.remove(os.path.join(a.work, f))
     n = temas(a.work, figs, parcalar) if figs else 0
     print('%d şekil (%d parça) birleştirildi; %d temas sayfası -> %s' % (len(figs), sum(len(v[1]) for v in parcalar.values()), n, a.work))
+    if figs:
+        kk = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'ortak', 'kaynak_kiyas.py'))
+        r = subprocess.run([sys.executable, '-W', 'ignore', kk, a.work, a.kaynak], capture_output=True, text=True,
+                           encoding='utf-8', env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+        print(((r.stdout or '') + (r.stderr or '')).rstrip())
     print('Parça listesi: %s — istenmeyen slaytı/parçayı sil, vektör çizim için kutu ekle, sonra --parcalar ile yeniden çalıştır.' % yol)
     return 0
 

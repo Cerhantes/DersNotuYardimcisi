@@ -257,6 +257,7 @@ def main(argv=None):
 
     print('\n=== 4. KESİM (crop_figs)')
     kod, cikti = calistir(os.path.join(BURASI, 'crop_figs.py'), a.kaynak, a.work, *(['--cap-above'] if a.cap_above else []))
+    kesen = [l for l in cikti.splitlines() if l.startswith('KESEN:')]
     uyari = [l for l in cikti.splitlines() if l.startswith('UYARI')]
     figs = json.load(open(os.path.join(a.work, 'figs.json'), encoding='utf-8')) if os.path.exists(os.path.join(a.work, 'figs.json')) else {}
     if nolar:
@@ -269,9 +270,17 @@ def main(argv=None):
     print('\n=== 5. KIRPIK ŞEKİL (sekil_kenar)')
     _, kenar = calistir(os.path.join(ORTAK, 'sekil_kenar.py'), os.path.join(a.work, 'fig'))
     sheets = sorted(f for f in os.listdir(a.work) if re.fullmatch(r'sheet_\d+\.png', f))
+    kiyas = sorted((f for f in os.listdir(a.work) if re.fullmatch(r'kaynak_kiyas_\d+\.png', f)),
+                   key=lambda f: int(re.sub(r'\D', '', f)))
 
     print('\n=== GÖZLE KONTROL (atlanamaz)')
     print('AÇILACAK TEMAS SAYFALARI: ' + ' '.join(os.path.join(a.work, s) for s in sheets))
+    print('AÇILACAK KIYAS SAYFALARI: ' + ' '.join(os.path.join(a.work, s) for s in kiyas))
+    print('Kıyas sayfalarında her şekil: solda kesim, sağda kaynakta aynı bölge (kırmızı = kesim kutusu). Kutunun dışında kalan '
+          'çizim/yazı = kesik; kutunun içine giren metin ya da başka şekil = fazlalık; soldaki kesim kutunun içeriği değilse = yanlış şekil.')
+    if kesen:
+        print('KESEN satırlı şekillere (%s) kıyas sayfasında özellikle bak: kutu kaynakta bir resmi, çizimi ya da etiketi kesiyor.'
+              % ', '.join(l.split(':')[1].strip() for l in kesen))
     if uyari:
         print('Önce UYARI satırlarındaki sayfalara bak.')
     if 'KENAR:' in kenar:

@@ -1,7 +1,8 @@
 # Şekil kesimi: bayraklar, düzeltme, sorun giderme
 
 Bu dosyayı **şu durumlarda** baştan sona oku: `hazirla.py` `UYARI`, `ŞEKİL BAŞLIĞI BULUNAMADI` ya da `NUMARASIZ BELGE` dedi, temas sayfasında
-yanlış, eksik ya da kirli bir kesim gördün, `sekil_kenar.py` `KENAR` satırı verdi veya bir şekli elle yeniden kesmen gerekiyor.
+ya da kıyas sayfasında yanlış, eksik ya da kirli bir kesim gördün, `sekil_kenar.py` `KENAR` ya da `kaynak_kiyas.py` `KESEN` satırı verdi
+veya bir şekli elle yeniden kesmen gerekiyor.
 Temas sayfaları temizse ve uyarı yoksa okumana gerek yok.
 
 ## Numarasız slayt belgeleri
@@ -34,6 +35,8 @@ yaz; yalnız resim olarak varsa şekil olarak koy ve okunsun diye `scale` > 1 ve
   `hazirla.py`'nin seçtiği bayraklar `<work>/bayraklar.txt`'de durur.
 - Kesim: `$PY -W ignore $SK/scripts/crop_figs.py $B <work> [--cap-above]` → `<work>/fig/*.png`, `figs.json`, `sheet_*.png`
 - Kırpık şekil: `$PY -W ignore $SK/../../ortak/sekil_kenar.py <work>/fig`
+- Kaynak kıyası (crop_figs.py ve slayt_sekil.py sonunda kendiliğinden çalışır): `$PY -W ignore $SK/../../ortak/kaynak_kiyas.py <work> $B`
+  → `<work>/kaynak_kiyas_*.png`, `KESEN` satırları
 - Gözden geçirilmiş şekilleri envantere kaydet: `$PY -W ignore $SK/../../ortak/envanter.py $B --sekil-kaydet <work>`
   (tek bir şekli kaydetmek için `--yalniz 5.2`; sonraki işler bunları `--sekil-al` ile alır, yeniden kesmez)
 
@@ -71,6 +74,22 @@ bakılacak sayfaları gösterir; çoğu zararsızdır (ikinci küme bir denklem 
 
 Düzeltip `crop_figs.py`'yi yeniden çalıştır; temas sayfaları temiz olana kadar tekrarla (split.json ve over.json
 korunur, `hazirla.py` yeniden çalıştırılsa da).
+
+## Kaynak kıyası (KESEN satırları)
+
+`kaynak_kiyas_*.png` her şekli kaynaktaki bölgesiyle yan yana gösterir; kırmızı = kesim kutusu (slaytta her parçanın kutusu).
+Temas sayfası yalnız kesimi gösterir, kıyas sayfası neyin dışarıda kaldığını da: ince alt/üst kesikler, kutunun hemen
+dışındaki eksen başlığı ve `(a)` etiketi, yer değiştirmiş iki şekil burada görünür. Hepsini aç.
+
+`KESEN` satırı PDF'in konum bilgisinden gelir, gözden bağımsızdır:
+- `resim üst 32`: kutunun aldığı gömülü resim kutudan 32 pt büyük, resim kesilmiş (fotoğrafın kesik kenarı doğal görünür,
+  gözle zor fark edilir). Slaytta tek ölçüt budur ve yanlış alarm vermez: parça kutusunu resmin sınırına genişlet.
+- `çizim sol 75` / `çizim dışarıda`: kitapta kutunun sınırından taşan ya da hemen dışında kalan çizgi.
+- `yazı yarım "(b)"`, `etiket "K factor"`: kutunun böldüğü ya da hemen dışında kalan kısa yazı.
+- `metin içeride "..."`: kutuya gövde metni satırı girmiş.
+Kitapta çerçeve, ok kuyruğu, tablo ve kenar notu yüzünden yanlış alarm olabilir: kıyas sayfasında bak, kaynakta da öyleyse
+ya da çizim şekle ait değilse hata değildir. Gerçekse over.json ile düzelt, crop_figs.py'yi yeniden çalıştır (kıyas
+sayfaları yeniden üretilir) ve yalnız düzelttiğin şekillerin kıyas sayfasını aç.
 
 ## Kırpık şekil (KENAR satırları)
 
