@@ -142,9 +142,54 @@ def is_metni(yer, istenen, work):
     secili = [p for p in parcalar if (m := re.match(r'===== PDF sayfa (\d+)', p)) and int(m.group(1)) in iste]
     os.makedirs(work, exist_ok=True)
     hedef = os.path.join(work, 'metin.txt')
-    with open(hedef, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(secili))
+    metin = '\n'.join(secili)
+    with open(hedef, 'w', encoding='utf-8', newline='') as f:
+        f.write(metin)
+    for eski in [x for x in os.listdir(work) if re.fullmatch(r'metin_\d+\.txt', x)]:
+        os.remove(os.path.join(work, eski))
+    for i, p in enumerate(parcala(metin), 1):
+        with open(os.path.join(work, 'metin_%02d.txt' % i), 'w', encoding='utf-8', newline='') as f:
+            f.write(p)
     return hedef, os.path.getsize(hedef) / 4 / 1000
+
+
+PARCA = 20000   # karakter: Bash çıktısının kesilme sınırının (30 bin) altında
+
+
+def parcala(metin, sinir=PARCA):
+    """Metni okuma parçalarına böler: sayfa sınırından, tek sayfa sığmazsa satır sınırından.
+    Parçalar birleşince metnin kendisidir. Satır numarasız (cat) okumak içindir: Read her satıra numara ekler,
+    kısa satırlı kaynak metinde bu yük metnin dörtte biri kadardır."""
+    birimler = []
+    for s in re.split(r'(?m)^(?====== PDF sayfa \d+$)', metin):
+        if len(s) <= sinir:
+            birimler.append(s)
+            continue
+        buf = ''
+        for l in s.splitlines(keepends=True):
+            while len(l) > sinir:                     # sınırdan uzun tek satır
+                if buf:
+                    birimler.append(buf)
+                    buf = ''
+                birimler.append(l[:sinir])
+                l = l[sinir:]
+            if len(buf) + len(l) > sinir:
+                birimler.append(buf)
+                buf = ''
+            buf += l
+        if buf:
+            birimler.append(buf)
+    out, buf = [], ''
+    for b in birimler:
+        if not b:
+            continue
+        if buf and len(buf) + len(b) > sinir:
+            out.append(buf)
+            buf = ''
+        buf += b
+    if buf:
+        out.append(buf)
+    return out
 
 
 def onceki_betikler(kaynak):
@@ -185,6 +230,9 @@ def ozet(kaynak, d, yer, e, kuruldu, istenen, work):
         if work:
             hedef, bin_token = is_metni(yer, istenen or [tuple(x) for x in e['araliklar']], work)
             print('Bu işin metni: %s ≈ %d bin token' % (hedef, bin_token))
+            n = len([x for x in os.listdir(work) if re.fullmatch(r'metin_\d+\.txt', x)])
+            print('Okuma parçaları: metin_01.txt … metin_%02d.txt (her biri ≤ %d karakter; cat ile oku, Read satır numarası ekler)'
+                  % (n, PARCA))
         if os.path.exists(os.path.join(yer, 'figs.json')):
             with open(os.path.join(yer, 'figs.json'), encoding='utf-8') as f:
                 n = len(json.load(f))

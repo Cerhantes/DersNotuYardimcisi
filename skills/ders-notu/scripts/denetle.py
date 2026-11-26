@@ -3,7 +3,7 @@ sonda engellerin listesi verilir.
 
 Kullanım:
     python -W ignore denetle.py <out.pdf> <work> --kaynak <kitap.pdf> --aralik <ilk-son> [<ilk-son> ...]
-                                [--disarida <dosya>] [--haric <dosya>]
+                                [--disarida <dosya>] [--haric <dosya>] [--gordum]
     python -W ignore denetle.py <out.pdf> <work>          (kaynaksız: üslup, belge içi denklem, şekil atfı, sayfa farkı)
 
 Çalışanlar:
@@ -13,6 +13,7 @@ Kullanım:
   3. sekil_atif.py      ANILAN AMA YOK boşalmalı
   4. sayfa_fark.py      AÇILACAK sayfalar, TAŞMA, BÖLÜNMÜŞ HÜCRE?
 --disarida denklem_kapsam.py'ye, --haric sekil_atif.py'ye geçer (her satırda gerekçe).
+--gordum sayfa_fark.py'ye geçer: önceki AÇ listesindeki sayfaların hepsi açıldı. Verilmezse o sayfalar yeniden listelenir.
 Çıkış kodu: 0 otomatik denetimler temiz, 1 engel var, 2 kaynak gözle karşılaştırılmalı (numaralı denklem bulunamadı).
 Otomatik denetimler temiz olsa bile AÇILACAK sayfalara gözle bakılmadan belge teslim edilmez.
 """
@@ -100,6 +101,7 @@ def main(argv=None):
     ap.add_argument('--kaynak')
     ap.add_argument('--aralik', nargs='+', default=[], help='kaynak sayfa aralıkları: ilk-son')
     ap.add_argument('--disarida'); ap.add_argument('--haric')
+    ap.add_argument('--gordum', action='store_true', help='önceki AÇ listesindeki sayfaların hepsi açıldı')
     a = ap.parse_args(argv)
     if a.kaynak and not a.aralik:
         sys.exit('--kaynak ile --aralik da verilmeli (denklem kapsamı kaynak sayfa aralığında ölçülür)')
@@ -167,7 +169,8 @@ def main(argv=None):
     if kod:
         engel.append('anılan ama belgede olmayan şekil')
 
-    kod, c = calistir('4. SAYFA FARKI', os.path.join(ORTAK, 'sayfa_fark.py'), a.pdf, a.work)
+    kod, c = calistir('4. SAYFA FARKI', os.path.join(ORTAK, 'sayfa_fark.py'), a.pdf, a.work,
+                      *(['--gordum'] if a.gordum else []))
     if 'TAŞMA' in c:
         engel.append('sağ kenar taşması')
     if 'BÖLÜNMÜŞ HÜCRE?' in c:

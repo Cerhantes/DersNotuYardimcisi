@@ -52,6 +52,20 @@ def sayfa_farki(d, sayfalar):
     return say
 
 
+TARAMA_ORAN = 0.85   # sayfanın bu kadarını tek resim kaplıyorsa sayfa taramadır
+
+
+def tarama_sayfalari(d, sayfalar):
+    """Tek bir resmin neredeyse tamamını kapladığı (taranmış, OCR katmanlı) sayfalar."""
+    out = []
+    for no in sayfalar:
+        p = d[no - 1]
+        alan = p.rect.width * p.rect.height
+        if any(fitz.Rect(i['bbox']).get_area() >= TARAMA_ORAN * alan for i in p.get_image_info()):
+            out.append(no)
+    return out
+
+
 def aile(font):
     """'ABCDEF+Helvetica-Bold' -> 'Helvetica'"""
     return re.split(r'[-,]', font.split('+')[-1])[0]
@@ -187,7 +201,18 @@ def main(argv=None):
         if len(fark) > 1 and fark.most_common(2)[1][1] > 2:
             print('  UYARI: aralıkta birden çok fark var; sınır sayfalarını metin.txt\'de doğrula')
     else:
-        print('  basılı sayfa numarası bulunamadı (raporda PDF numaralarını kullan)')
+        print("  bu aralıkta basılı sayfa numarası bulunamadı: book_info.py'nin kitap geneli farkını kullan, "
+              "metin.txt'deki bir sayfa başlığıyla doğrula; o da yoksa raporda PDF numaralarını kullan")
+
+    tarama = tarama_sayfalari(d, sayfa_listesi(araliklar))
+    if len(tarama) * 2 >= len(sayfa_listesi(araliklar)):
+        print('\n=== 2b. TARANMIŞ BELGE (%d/%d sayfa tek tarama resmi; metin OCR katmanından)'
+              % (len(tarama), len(sayfa_listesi(araliklar))))
+        for no in tarama:
+            d[no - 1].get_pixmap(dpi=110, alpha=False).save(os.path.join(a.work, 'kaynak_p%d.png' % no))
+        print('  Kaynak sayfa görselleri: %s' % ' '.join('kaynak_p%d.png' % no for no in tarama))
+        print('  OCR denklemleri ve simgeleri bozar: denklemleri bu görsellerden yaz ve karşılaştır. slayt_sekil.py kullanma '
+              '(bütün sayfayı şekil sanar). Görsellerde şekil varsa ve aşağıda bulunmadıysa SEKIL.md › over.json ile elle kes.')
 
     print('\n=== 3. ŞEKİLLER')
     nolar, hazir = envanter_sekilleri(a.kaynak, araliklar)
@@ -208,7 +233,7 @@ def main(argv=None):
         sys.path.insert(0, BURASI)
         import slayt_sekil
         slayt = sum(len(slayt_sekil.slaytlar(d[n - 1])) > 1 or d[n - 1].get_image_info() != [] for n in sayfa_listesi(araliklar))
-        if slayt:
+        if slayt and len(tarama) * 2 < len(sayfa_listesi(araliklar)):
             print('NUMARASIZ BELGE (slayt / ders notu): şekiller resim parçalarından toplanır, her parça ayrı kesilip birleştirilir:')
             print('  %s -W ignore %s %s %s %s' % ('$PY', os.path.join(BURASI, 'slayt_sekil.py'), a.kaynak, a.work, ' '.join(a.araliklar)))
             print('  Ardından SEKIL.md › Numarasız slayt belgeleri.')

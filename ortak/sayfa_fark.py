@@ -1,13 +1,15 @@
 """Yalnız daha önce görülmemiş sayfaların görselini üretir; taşma ve bölünmüş hücreleri yazıyla raporlar.
 
-Kullanım: python -W ignore sayfa_fark.py <pdf> <work> [dpi] [--hepsi]
-  <work>/rv<n>.png   yalnız yeni ya da değişmiş sayfalar (varsayılan 100 dpi)
+Kullanım: python -W ignore sayfa_fark.py <pdf> <work> [dpi] [--gordum] [--hepsi]
+  <work>/rv<n>.png   yalnız görülmemiş sayfalar (varsayılan 100 dpi)
   <work>/rv_ov.png   tüm sayfaların küçük önizlemesi (sayfa dengesi için)
+--gordum: önceki çalıştırmanın AÇILACAK listesindeki sayfaların hepsi açıldı; onlar görülmüş sayılır.
+          Verilmezse o sayfalar (değişmediyse de) yeniden listelenir: açılmadan yeniden derlenen sayfa kaybolmaz.
 --hepsi: geçmişi yok say, bütün sayfaları üret.
 
 Sayfa numarası bandı karşılaştırmaya girmez: yalnız yeri değişen sayfa yeniden açılmaz.
-Geçmiş <work>/.sayfa_fark.json içinde tutulur; bir sayfanın hash'i önceki derlemelerde
-görüldüyse o sayfa "görülmüş" sayılır.
+Geçmiş <work>/.sayfa_fark.json içinde tutulur: listelenen sayfaların hash'i 'bekleyen'e yazılır,
+--gordum ile 'gorulen'e geçer. Hash'i 'gorulen'de olan sayfa yeniden açılmaz.
 """
 import hashlib, json, os, re, statistics, sys
 import pymupdf as fitz
@@ -50,7 +52,8 @@ def bolunmus(p):
 def main():
     args = sys.argv[1:]
     hepsi = '--hepsi' in args
-    args = [a for a in args if a != '--hepsi']
+    gordum = '--gordum' in args
+    args = [a for a in args if a not in ('--hepsi', '--gordum')]
     src, work = args[0], args[1]
     dpi = int(args[2]) if len(args) > 2 else 100
     os.makedirs(work, exist_ok=True)
@@ -61,6 +64,8 @@ def main():
         with open(kayit, encoding='utf-8') as f:
             gecmis = json.load(f)
     gorulen = set(gecmis.get('gorulen', []))
+    if gordum:
+        gorulen |= set(gecmis.get('bekleyen', []))
     eski_sayfa = gecmis.get('sayfa')
 
     yeni, imzalar = [], []
@@ -92,11 +97,14 @@ def main():
     ov.save(os.path.join(work, 'rv_ov.png'))
 
     with open(kayit, 'w', encoding='utf-8') as f:
-        json.dump({'gorulen': sorted(gorulen | set(imzalar)), 'sayfa': len(d)}, f)
+        json.dump({'gorulen': sorted(gorulen), 'bekleyen': sorted({imzalar[n - 1] for n in yeni}),
+                   'sayfa': len(d)}, f)
 
     print('Sayfa: %d%s' % (len(d), '' if eski_sayfa in (None, len(d)) else ' (önceki derleme %d)' % eski_sayfa))
     print('AÇILACAK: %s' % (' '.join('rv%d.png' % n for n in yeni) or 'yok, görülmemiş sayfa kalmadı'))
     print('Görülmüş, açma: %d sayfa' % (len(d) - len(yeni)))
+    if yeni:
+        print('Bu sayfaları açtıktan sonraki çalıştırmaya --gordum ekle; eklenmezse yeniden listelenirler.')
 
     kenar = [sag_kenar(p) for p in d]
     orta = statistics.median(kenar)

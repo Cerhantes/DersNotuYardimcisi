@@ -232,7 +232,8 @@ class Doc(BaseDocTemplate):
         super().__init__(out, keepTogetherClass=_BaslikBirlikte, pagesize=A4, leftMargin=LM, rightMargin=RM, topMargin=TM, bottomMargin=BM,
                          title=title, author='Ders notu – ' + source)
         self.header, self.source, self.work = header, source, work
-        self.figs = json.load(open(os.path.join(work, 'figs.json')))
+        fj = os.path.join(work, 'figs.json')
+        self.figs = json.load(open(fj, encoding='utf-8')) if os.path.exists(fj) else {}   # şekilsiz aralık
         fr = Frame(LM, BM, FW, FH, id='f', leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
         self.addPageTemplates([PageTemplate('cover', [fr], onPage=self._cover),
                                PageTemplate('main', [fr], onPage=self._page)])

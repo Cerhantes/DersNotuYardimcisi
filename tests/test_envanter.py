@@ -60,5 +60,40 @@ class SekilTest(unittest.TestCase):
         self.assertEqual(envanter.sekil_eksik(self.env, ['1.1']), ['1.1'])
 
 
+class ParcaTest(unittest.TestCase):
+    """metin.txt satır numarasız okunmak için sayfa sınırından parçalara bölünür."""
+    def metin(self, n, uzun=200):
+        return ''.join('===== PDF sayfa %d\n%s\n' % (i,('satır %d ' % i) * uzun) for i in range(1, n + 1))
+
+    def test_parcalar_birlesince_metin_ve_sinir_asilmaz(self):
+        t = self.metin(30)
+        ps = envanter.parcala(t, 5000)
+        self.assertEqual(''.join(ps), t)
+        self.assertTrue(all(len(x) <= 5000 for x in ps))
+        self.assertGreater(len(ps), 1)
+
+    def test_sayfa_ortasindan_bolunmez_sigdikca(self):
+        ps = envanter.parcala(self.metin(30), 5000)
+        self.assertTrue(all(x.startswith('===== PDF sayfa') for x in ps))
+
+    def test_tek_sayfa_sinirdan_uzunsa_satirdan_bolunur(self):
+        t = '===== PDF sayfa 1\n' + ''.join('satır %d bir iki üç dört\n' % i for i in range(2000))
+        ps = envanter.parcala(t, 3000)
+        self.assertEqual(''.join(ps), t)
+        self.assertTrue(all(len(x) <= 3000 for x in ps))
+        self.assertTrue(all(x.endswith('\n') for x in ps))
+
+    def test_is_metni_parca_dosyalarini_yazar(self):
+        k = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, k)
+        yer, w = os.path.join(k, 'env'), os.path.join(k, 'w')
+        os.makedirs(yer)
+        open(os.path.join(yer, 'metin.txt'), 'w', encoding='utf-8').write(self.metin(40))
+        envanter.is_metni(yer, [(1, 40)], w)
+        tum = open(os.path.join(w, 'metin.txt'), encoding='utf-8').read()
+        ad = sorted(x for x in os.listdir(w) if x.startswith('metin_'))
+        self.assertTrue(ad and ad[0] == 'metin_01.txt')
+        self.assertEqual(''.join(open(os.path.join(w, x), encoding='utf-8').read() for x in ad), tum)
+
+
 if __name__ == '__main__':
     unittest.main()

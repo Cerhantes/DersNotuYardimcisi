@@ -157,5 +157,40 @@ class Denetle(unittest.TestCase):
         self.assertIn('denklem sığmıyor', c)
 
 
+class TaranmisKitap(unittest.TestCase):
+    """Her sayfası tek tarama resmi + OCR metni olan kitap slayt sanılmaz; kaynak sayfa görselleri üretilir."""
+    def setUp(self):
+        self.k = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.k)
+        self.pdf = os.path.join(self.k, 'tarama.pdf')
+        png = os.path.join(self.k, 't.png')
+        pm = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 60, 80), False)
+        pm.set_rect(pm.irect, (250, 250, 250))
+        pm.save(png)
+        d = fitz.open()
+        for i in range(3):
+            p = d.new_page()
+            p.insert_image(p.rect, filename=png)
+            for k in range(6):
+                p.insert_text((50, 80 + 14 * k), 'OCR body text line %d of a scanned page.' % k, fontsize=10, render_mode=3)
+        d.save(self.pdf)
+        self.work = os.path.join(self.k, 'w')
+
+    def test_taranmis_slayt_sanilmaz(self):
+        kod, c = calistir(os.path.join(SK, 'hazirla.py'), self.pdf, '1-3', '--work', self.work)
+        self.assertIn('TARANMIŞ', c, c)
+        self.assertNotIn('NUMARASIZ BELGE', c, c)
+        for n in (1, 2, 3):
+            self.assertTrue(os.path.exists(os.path.join(self.work, 'kaynak_p%d.png' % n)), c)
+
+    def test_sekilsiz_aralikta_doc_figs_json_istemez(self):
+        sys.path.insert(0, SK)
+        import notlib
+        w = os.path.join(self.k, 'bos')
+        os.makedirs(w)
+        d = notlib.Doc(os.path.join(w, 'o.pdf'), 'A', 'B', 'C', w, 'Kaynak: X')
+        self.assertEqual(d.figs, {})
+
+
 if __name__ == '__main__':
     unittest.main()
