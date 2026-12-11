@@ -11,7 +11,7 @@ Kullanıcının onayladığı düzen derleyicinin varsayılanıdır, sorulmaz: k
 | Aşama | İş | Bitince |
 |---|---|---|
 | 1. Seçim ve hesap | adım 1–4 | `sorular.json`, `hesap.py`, `sonuc.json`, `sorular.py`, `fig/` → `<kaynak klasörü>/.kaynak/<PDF adı>/` |
-| 2. Çözüm ve derleme | adım 5–8 | PDF |
+| 2. Çözüm ve derleme | adım 5–9 | PDF |
 
 Aşama 1 bitince kullanıcıya yeni oturumda (`/clear`) "`<.kaynak yolu>` klasöründen sayısal kitapçığa devam et" yazmasını öner; hemen devam etmek isterse et. Aşama 2'de `.kaynak/<PDF adı>/` klasörü `<work>` olarak kopyalanır, kaynak PDF yeniden okunmaz.
 
@@ -39,4 +39,5 @@ Aşama 1 bitince kullanıcıya yeni oturumda (`/clear`) "`<.kaynak yolu>` klasö
    - Aynı terim iki türlü yazılmışsa `kitap(terim={'eşentropili': 'izentropik'})`.
    - Sorunun son sayfasında az satır kalırsa derleyici o soruyu kendisi sıkıştırır. `UYARI` kalırsa şekli küçült ya da `duz/` ile çözümü kısalt; düzen için derleyiciyi değiştirme.
 7. **Gözle kontrol:** `AÇILACAK` listesindeki `bak_*.png` görsellerinin hepsini aç (altı sayfa bir görselde). Denklem taşması, şekil, boş kalan yer, çakışan yazı ara; kuşkulu sayfayı tek başına 110 dpi render et. Hepsini açtıktan sonraki derlemeye `--gordum` ekle; açmadıysan ekleme. Görsel boş ya da `media removed` dönerse görülmemiş sayılır.
-8. **Teslim:** son derleme `DENETİM TAMAM` demeden bitirme. PDF'i kaynağın klasörüne; `sorular.json`, `hesap.py`, `sonuc.json`, `sorular.py`, `coz/`, `duz/`, `fig/` → `.kaynak/<PDF adı>/`. Raporda şunları söyle: soru ve sayfa sayısı, zorluk dağılımı (derecelendirme kitapçığa ait), çözümleri kimin yazdığı, kaynakta bulunan hatalar, çıkarılan sorular. Denetimin sınırını da yaz: kutulu sonuçlar hesapla karşılaştırıldı, ara adımlar yalnız `OKU` listesindeki sorularda okundu.
+8. **Başlık kontrolü (son kontrol):** `SKILL.md`'deki "Başlık kontrolü" bölümünü uygula.
+9. **Teslim:** son derleme `DENETİM TAMAM` demeden bitirme. PDF'i kaynağın klasörüne; `sorular.json`, `hesap.py`, `sonuc.json`, `sorular.py`, `coz/`, `duz/`, `fig/` → `.kaynak/<PDF adı>/`. Raporda şunları söyle: soru ve sayfa sayısı, zorluk dağılımı (derecelendirme kitapçığa ait), çözümleri kimin yazdığı, kaynakta bulunan hatalar, çıkarılan sorular, başlık kontrolünün sonucu. Denetimin sınırını da yaz: kutulu sonuçlar hesapla karşılaştırıldı, ara adımlar yalnız `OKU` listesindeki sorularda okundu.

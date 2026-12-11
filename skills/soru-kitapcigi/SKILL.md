@@ -83,7 +83,18 @@ Bütün yollar mutlak. `<work>` = oturum scratchpad'i varsa `<scratch>/sk-<konu>
     - **Kaynak listesiyle karşılaştır:** her kaynağın sorularını (slayt slayt, sayfa sayfa) `sorular.json` ile eşle; eksik ya da kaynakta olmayan soru kalmasın, her kart doğru bölümde dursun. Denetim betiği yalnız `sorular.json` ile kitapçığı karşılaştırır, kaynağa bakmaz.
 11. **Gözle kontrol:** `$PY -W ignore $SK/../../ortak/sayfa_fark.py <work>/out.pdf <work>` → yalnız `AÇILACAK` görsellerini aç, `TAŞMA` ve `BÖLÜNMÜŞ HÜCRE?` satırlarını gider. `AÇILACAK` listesinin hepsini açtıktan sonraki çalıştırmaya `--gordum` ekle; açmadan yeniden derlediysen ekleme, liste yeniden verilir. Görüntü aracının sonucu boş ya da `media removed` dönerse o görsel görülmemiş sayılır: yeniden aç; görmediğin sayfa için "temiz" deme.
     - **Kırpık şekil:** `$PY -W ignore $SK/../../ortak/sekil_kenar.py <work>/fig` → her `KENAR` satırının şeklini kaynağıyla karşılaştır; kesik yazı/çizgi varsa kesimi genişlet, komşu yazıdan kalan izi beyazlat. Küçük ölçekli temas sayfasında bu kesikler kolay kaçar.
-12. **Kopyala ve raporla:** PDF'i `dirname $B`'ye; `kitapcik.py`, `hesap.py`, `sorular.json`, `sonuc.json`'u `<dirname $B>/.kaynak/<PDF adı>/` içine kopyala. Rapor: yol, sayfa ve soru sayısı, çıkarılanlar ve nedenleri, varsayımlar, cevap karşılaştırması, soru dışında okunan sayfalar. Kullanıcı sıradaki belgeyi isterse yeni oturumda (`/clear`) başlamasını öner: gereken her şey `.kaynak/` içinde, bu oturumun kaynak metni ve betiği bağlamda boşuna taşınır.
+12. **Başlık kontrolü (son kontrol):** aşağıdaki "Başlık kontrolü" bölümünü uygula.
+13. **Kopyala ve raporla:** PDF'i `dirname $B`'ye; `kitapcik.py`, `hesap.py`, `sorular.json`, `sonuc.json`'u `<dirname $B>/.kaynak/<PDF adı>/` içine kopyala. Rapor: yol, sayfa ve soru sayısı, çıkarılanlar ve nedenleri, varsayımlar, cevap karşılaştırması, başlık kontrolünün sonucu, soru dışında okunan sayfalar. Kullanıcı sıradaki belgeyi isterse yeni oturumda (`/clear`) başlamasını öner: gereken her şey `.kaynak/` içinde, bu oturumun kaynak metni ve betiği bağlamda boşuna taşınır.
+
+## Başlık kontrolü (iki türde de, teslimden önce)
+
+Soruları başlıklara dağıtan Claude kendi dağıtımını zor eleştirir; bu yüzden son kontrolü ayrı bir ajan yapar. Kullanıcı bunu standart adım olarak istedi, ayrıca sorma.
+
+1. `PYTHONPATH=$SK/scripts $PY -W ignore $SK/scripts/baslik_kontrol.py <work>` (sözel PDF `<work>/out.pdf` değilse yolunu ekle). Sondaki `İSTEM:` satırı görev dosyasının yoludur.
+2. `Agent` aracını bir kez çağır: `subagent_type: "general-purpose"`, `model: "sonnet"`, istem: "`<İSTEM yolu>` dosyasını oku ve içindeki görevi yap." Dosyaları kendin okuma. `Agent` aracı yoksa görevi kendin yap ve raporda söyle.
+3. Son satırdaki `BAKILAN` sayısı soru sayısıyla aynı değilse kontrol eksiktir, ajana eksik soruları tamamlat.
+4. Bulgular öneridir: her birini sorunun metni ve çözümüyle kendin doğrula. Haklıysa başlığı ya da konu etiketini içerik betiğinde ve `sorular.json`'da düzelt, yeniden derle, denetle ve değişen sayfalara bak. Haklı değilse değiştirme. Düzeltmeden sonra ajanı yeniden çağırma.
+5. Raporda yaz: kaç soruya bakıldı, ne düzeltildi, hangi öneri neden kabul edilmedi.
 
 ## Çözümlerin güvenilirliği
 

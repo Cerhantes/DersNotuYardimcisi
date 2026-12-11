@@ -55,6 +55,7 @@ def start(out, work, title, header, source, subtitle='Çözümlü Sorular', renk
     d = tnlib.start(out, work, title, header, source, subtitle=subtitle, renk=renk)
     d._dizin, d._varsayimlar, d._dizin_yeri, d._kapsam_notu, d._claude = {}, [], None, None, []
     d._bloklar, d._bolum_var = [], False
+    d._yer, d._yerlesim = ['', ''], {}     # baslik_kontrol.py için: {no: [bölüm, konu]}
     return d
 
 
@@ -83,11 +84,13 @@ def _blok(baslik=None):
 def bolum(ad):
     d.tema.sonraki()
     d._bolum_var = True
+    d._yer = [ad, '']
     _blok(d._hp(ad, d._renkli('h1'), 0))
 
 
 def konu(ad, renk=None):
     d.tema.sonraki(renk)
+    d._yer = [d._yer[0], ad]
     _blok(d._hp(ad, d._renkli('h2'), 1 if d._bolum_var else 0))
 
 
@@ -309,6 +312,7 @@ def soru(no, konular, metin, adimlar, sonuc=None, notu=None, varsayim=None, seki
     if notu:
         parcalar.append(Paragraph(S(notu), _st_not))
     d._dizin.setdefault(konular[0], []).append(no)
+    d._yerlesim[no] = d._yer
     kart = _Kart(no, list(konular), bas, parcalar, d.ana)
     blok = _blok()
     for g in blok['gruplar']:
@@ -378,6 +382,8 @@ def make():
             ek += [Spacer(1, 8), Paragraph('<b>Kapsam notu.</b> ' + S(d._kapsam_notu), ss['cap'])]
         d.story[d._dizin_yeri:d._dizin_yeri] = ek
     _yerlestir()
+    with open(os.path.join(_work, 'yerlesim.json'), 'w', encoding='utf-8') as f:
+        json.dump(d._yerlesim, f, ensure_ascii=False, indent=1)
     for no, metin in d._varsayimlar:
         print('VARSAYIM %s: %s' % (no, metin), file=sys.stderr)
     if d._claude:
