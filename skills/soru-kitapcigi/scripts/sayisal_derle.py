@@ -30,6 +30,8 @@ ONSOZ = r'''\documentclass[11pt,a4paper]{article}
 \usepackage{polyglossia}\setmainlanguage{turkish}
 \setmainfont{DejaVuSerif}[Extension=.ttf,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Scale=.88]
 \usepackage[hidelinks]{hyperref}
+% fontspec \implies okunun '=' parçasını metin fontundan alır, ok iki ayrı kalınlıkta görünür.
+\AtBeginDocument{\DeclareRobustCommand\Relbar{\mathrel{=}}}
 \setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\emergencystretch=3em\tolerance=2000
 \pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{.4pt}
 \lhead{\small @UST@}\rhead{\small @AD@}\cfoot{\small\thepage}

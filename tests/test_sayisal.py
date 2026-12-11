@@ -159,6 +159,16 @@ class Is(unittest.TestCase):
         hata = ss.calistir(self.w, ss.tex(v, {'1.1': 'x', '1.2': '\\tanimsiz'}))[0]
         self.assertTrue(hata and hata[0].startswith('1.2:'), hata)  # hata ait olduğu soruyla söylenir
 
+    @unittest.skipUnless(tectonic_bul.bul(), 'tectonic kurulu değil')
+    def test_birlesik_ok_tek_fonttan(self):
+        self.kur(S(), '')
+        ss.derle(self.w, sayisallib.yukle(self.w), {'1.1': '\\[a \\implies b \\impliedby c \\boxed{5}\\]'})
+        with ss.fitz.open(os.path.join(self.w, 'kitapcik.pdf')) as d:
+            fontlar = {s['font'] for p in d for b in p.get_text('dict')['blocks'] for l in b.get('lines', [])
+                       for s in l['spans'] if '=' in s['text']}
+        self.assertTrue(fontlar)
+        self.assertFalse([f for f in fontlar if 'DejaVu' in f], fontlar)
+
 
 class Duzelt(unittest.TestCase):
     def test_cumle_icindeki_sik(self):
