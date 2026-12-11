@@ -43,6 +43,11 @@ class DenetimTest(unittest.TestCase):
         self.assertEqual(len(s), 1)
         self.assertIn('1.2', s[0])
 
+    def test_sozel_kitapcikta_sayisal_aranmaz(self):
+        self.derle([self.kart('1.1')], [{'no': '1.1', 'konular': ['K']}, {'no': '1.2', 'konular': ['K'], 'sayisal': True}])
+        self.assertEqual(rapor(self.pdf, self.work, sozel=True)[0], [])
+        self.assertEqual(len(rapor(self.pdf, self.work)[0]), 1)
+
     def test_fazla_soru(self):
         s = self.derle([self.kart('1.1'), self.kart('1.9')], [{'no': '1.1', 'konular': ['K']}])
         self.assertTrue(any('1.9' in x for x in s))

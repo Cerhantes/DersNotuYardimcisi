@@ -56,6 +56,17 @@ jobs:
           "$PY" -W ignore skills/ders-notu/scripts/denetle.py out/dn.pdf out/dn | grep 'OTOMATİK DENETİMLER TEMİZ'
           test -s out/dn.pdf && test -s out/tn.pdf && test -s out/fk.pdf && test -s out/sk.pdf
 
+      - name: Sayısal kitapçık (LaTeX)
+        run: |
+          "$PY" -W ignore ortak/tectonic_bul.py --kur | grep '^TECTONIC='
+          mkdir -p out/ss/coz
+          export PYTHONPATH=skills/soru-kitapcigi/scripts
+          "$PY" -W ignore skills/soru-kitapcigi/examples/ornek_hesap.py out/ss
+          cp skills/soru-kitapcigi/examples/ornek_sayisal.py out/ss/sorular.py
+          cp skills/soru-kitapcigi/examples/ornek_sayisal_coz.txt out/ss/coz/001.txt
+          "$PY" -W ignore skills/soru-kitapcigi/scripts/sayisal_derle.py out/ss out/ss.pdf | grep 'DENETİM TAMAM'
+          test -s out/ss.pdf
+
       - name: Envanter ve sayfa farkı
         run: |
           "$PY" -W ignore ortak/envanter.py out/dn.pdf | grep 'Envanter henüz yok'

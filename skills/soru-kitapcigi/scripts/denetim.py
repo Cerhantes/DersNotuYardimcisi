@@ -1,5 +1,6 @@
 """Çözümlü soru kitapçığı PDF'ini <work>/sorular.json ve <work>/sonuc.json ile karşılaştırır.
-Kullanım: python -W ignore denetim.py <pdf> <work>
+Kullanım: python -W ignore denetim.py <pdf> <work> [--sozel]
+--sozel: sayısal sorular ayrı kitapçıktadır (SAYISAL.md), listeden yalnız "sayisal" olmayanlar beklenir.
 Sorun yoksa "DENETİM TAMAM: <n> soru", çıkış 0. Varsa her satır "SORUN: ...", çıkış 1.
 Bilgi satırları (hata değil): UZUN KART (bölünmüş kart: bakılmalı), CEVAP KARŞILAŞTIR (kaynaktaki cevap, çözümle karşılaştırılmalı).
 
@@ -73,10 +74,17 @@ def _deger_var(deger, metin):
     return re.search(r'(?<![\d,.])%s(?!\d)' % re.escape(d), metin) is not None
 
 
-def rapor(pdf, work):
-    """(sorunlar, bilgi) listeleri."""
+def liste(work, sozel=False):
     with open(os.path.join(work, 'sorular.json'), encoding='utf-8') as f:
         js = json.load(f)
+    if sozel:
+        js['sorular'] = [s for s in js['sorular'] if not s.get('sayisal')]
+    return js
+
+
+def rapor(pdf, work, sozel=False):
+    """(sorunlar, bilgi) listeleri."""
+    js = liste(work, sozel)
     yol = os.path.join(work, 'sonuc.json')
     hesap = {}
     if os.path.exists(yol):
@@ -147,16 +155,16 @@ def denetle(pdf, work):
 
 
 def main():
-    pdf, work = sys.argv[1:3]
-    sorun, bilgi = rapor(pdf, work)
+    sozel = '--sozel' in sys.argv
+    pdf, work = [a for a in sys.argv[1:] if a != '--sozel'][:2]
+    sorun, bilgi = rapor(pdf, work, sozel)
     for b in bilgi:
         print(b)
     for s in sorun:
         print('SORUN: ' + s)
     if sorun:
         sys.exit(1)
-    with open(os.path.join(work, 'sorular.json'), encoding='utf-8') as f:
-        print('DENETİM TAMAM: %d soru' % len(json.load(f)['sorular']))
+    print('DENETİM TAMAM: %d soru' % len(liste(work, sozel)['sorular']))
 
 
 if __name__ == '__main__':

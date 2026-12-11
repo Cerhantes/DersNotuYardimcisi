@@ -1,0 +1,18 @@
+%%%% 2.1
+\sik{a} Isı iletimi tek boyutlu ve sürekli kabul edilir; Fourier yasası düzlem duvara uygulanır:
+\[ Q = k A \frac{\Delta T}{L} \]
+Verilen değerler yerine konur:
+\[ Q = 0{,}7 \times 10 \times \frac{20}{0{,}2} \]
+\[ \boxed{Q = 700 \text{ W}} \]
+\sik{b} Isı, kalınlıkla ters orantılı olduğundan kalınlık iki katına çıkınca yarıya iner:
+\[ \boxed{Q = 350 \text{ W}} \]
+\kontrol{$350 = 700/2$; kalın duvar daha az ısı kaybettirir.}
+
+%%%% 3.1
+\adim{1}{Isıl dirençler} Katmanlar seri olduğundan dirençleri toplanır:
+\[ R_{\text{top}} = \frac{L_1}{k_1 A} + \frac{L_2}{k_2 A} = 0{,}0286 + 0{,}125 \]
+\[ \boxed{R_{\text{top}} = 0{,}154 \text{ K/W}} \]
+\adim{2}{Isı geçişi} Sıcaklık farkı toplam dirence bölünür:
+\[ Q = \frac{\Delta T}{R_{\text{top}}} = \frac{20}{0{,}1536} \]
+\[ \boxed{Q = 130 \text{ W}} \]
+\kontrol{Direncin büyük kısmı yalıtımdadır; bu yüzden ısı kaybı yalıtımsız duvardaki 700 W'tan çok küçüktür.}

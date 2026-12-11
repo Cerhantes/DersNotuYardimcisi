@@ -7,7 +7,17 @@ description: Use when the user asks for a solved question booklet ("soru kitapç
 
 Ders kitabının bölüm sonu problemlerinden ya da toplu soru PDF'lerinden, belirtilen konulara giren soruları seçip konu konu dizilmiş, Türkçe **çözümlü soru kitapçığı** üretir. Altyapı `scripts/` içindedir; her seferinde `sorular.json`, `hesap.py` ve içerik betiği yazılır. Skill hiçbir derse bağlı değildir.
 
-## Kitapçığın biçimi (kullanıcının standardı)
+## İki tür
+
+| Tür | Sorular | Görünüm | Nasıl |
+|---|---|---|---|
+| **Sayısal** | Hesap ya da türetim isteyen; hesap ve yorumu birlikte isteyen | LaTeX, gerçek kesirli denklem, her soru yeni sayfada | Sınıflandırmadan sonra **`$SK/SAYISAL.md`'yi oku** ve oradan devam et |
+| **Sözel** | Açıklama, karşılaştırma, sayma isteyen | Renkli kartlar | Bu dosya |
+
+- Tür sorulmaz, sorulardan anlaşılır. İki tür de varsa **iki ayrı PDF** yapılır: `<Konu>_Cozumlu_Sorular_Sayisal.pdf` ve `..._Sozel.pdf`. Kullanıcı tek kitapçık isterse ya da bir türden en çok 3 soru varsa hepsi çoğunluktaki türde basılır.
+- Seçim ve `sorular.json` ortaktır, bir kez yapılır. İkinci kitapçık yeni oturumda `.kaynak/` içindeki listeden devam eder.
+
+## Sözel kitapçığın biçimi (kullanıcının standardı)
 
 - **Soru ve çözüm tek karttır.** Kart bir sayfaya sığıyorsa bölünmez. Sığmıyorsa adım arasından bölünür, bant `(devam)` ile tekrar eder; soru metni ile çözümün başı aynı sayfada kalır.
 - **Bant:** `Soru 5.82` ve sağda sorunun konu başlığı. Birkaç konu birlikte gerekiyorsa `KARMA · 5.2 Katılaşma + 5.8 Kum Döküm`.
@@ -58,7 +68,7 @@ Bütün yollar mutlak. `<work>` = oturum scratchpad'i varsa `<scratch>/sk-<konu>
     "cikarilan": [{"no": "5.92", "neden": "..."}]}
    ```
    `konular`da ilki ana konudur ve bantta aynen yazılan metinle eşleşir. `sekiller`, `tablolar`, `bagli`, `sayisal`, `cevap` isteğe bağlıdır; `cevap` kaynakta cevap varsa yazılır.
-3. **Çözmeden önce sor:** konu başına soru sayısını ve toplamı `AskUserQuestion` ile bildir: devam mı, daraltılsın mı? Soru sayısı token'ı doğrudan belirler; 100 soru üzerinde bunu açıkça söyle.
+3. **Çözmeden önce sor:** konu başına soru sayısını ve toplamı `AskUserQuestion` ile bildir: devam mı, daraltılsın mı? Soru sayısı token'ı doğrudan belirler; 100 soru üzerinde bunu açıkça söyle. Tür dağılımını da yaz (kaç sayısal, kaç sözel). Sayısal kitapçık için buradan sonra `SAYISAL.md` geçerlidir (şekiller için 5. ve 6. adıma döner).
 4. **Okuma, soru türüne göre:** soru sayfaları dışında yalnız gereken kadar okunur; konu başlıkları içindekilerden gelir.
    - **Sayısal soru:** yalnız dayandığı denklem, tablo ya da şeklin sayfası. `$PY -W ignore $SK/../../ortak/envanter.py $B --bul 8.30,8.4` ile bul, `envanter.py $B 495-495 --work <work>` ile çıkar, `metin_NN.txt` parçalarını `cat` ile oku (Read satır numarası ekler). Veri kitap tablosundaysa tahmin etme, tabloyu oku.
    - **Sözel soru:** konunun kendi alt bölümü okunur, cevap kitabın maddeleriyle yazılır; kitap "şu kadar neden, şu kadar görev" sayıyorsa hepsi verilir, olumsuz yönler de atlanmaz. Bölümün tamamı, özet ve kaynakça okunmaz.
@@ -69,7 +79,7 @@ Bütün yollar mutlak. `<work>` = oturum scratchpad'i varsa `<scratch>/sk-<konu>
 7. **Hesap:** `<work>/hesap.py` (kalıp `$SK/examples/ornek_hesap.py`), `PYTHONPATH=$SK/scripts $PY -W ignore <work>/hesap.py <work>`. Kartta yazılacak sonuçları `h.kaydet(no, ad, deger, birim, ondalik)` ile kaydet, ara değerleri kaydetme. Kaynakta cevap varsa karşılaştır, uyuşmazlığı raporla.
 8. **İçerik:** önce `$SK/USLUP.md` ve `$SK/examples/ornek_soru_kitapcigi.py`'yi oku. Konu konu `<work>/p01.py`, `p02.py`… **Write aracıyla** yaz (ilki `start` ve `kapak`, sonuncusu `make()`), `cat p*.py > kitapcik.py`. Sonuçlar elle değil `R(no, ad)` ile yazılır.
 9. **Derle:** `PYTHONPATH=$SK/scripts $PY -W ignore <work>/kitapcik.py <work>/out.pdf <work>`. stderr'deki `VARSAYIM` ve `UYARI` satırlarına bak. Düzeltmeyi ilgili `pNN.py` parçasında `Edit` ile yap, parçayı baştan `Write` etme. Bağlam sıkıştırıldıysa soru sayfalarını baştan okuma: yalnız yazacağın ya da düzelteceğin sorunun sayfasını oku. Açtığın görseli, dosyası değişmedikçe yeniden açma.
-10. **Denetle:** `$PY -W ignore $SK/scripts/denetim.py <work>/out.pdf <work>`. `DENETİM TAMAM` görmeden bitirme. `UZUN KART` sayfalarına bak, `CEVAP KARŞILAŞTIR` satırlarını çözümle karşılaştır.
+10. **Denetle:** `$PY -W ignore $SK/scripts/denetim.py <work>/out.pdf <work>`. `DENETİM TAMAM` görmeden bitirme. Sayısal sorular ayrı kitapçıktaysa `--sozel` ekle. `UZUN KART` sayfalarına bak, `CEVAP KARŞILAŞTIR` satırlarını çözümle karşılaştır.
     - **Kaynak listesiyle karşılaştır:** her kaynağın sorularını (slayt slayt, sayfa sayfa) `sorular.json` ile eşle; eksik ya da kaynakta olmayan soru kalmasın, her kart doğru bölümde dursun. Denetim betiği yalnız `sorular.json` ile kitapçığı karşılaştırır, kaynağa bakmaz.
 11. **Gözle kontrol:** `$PY -W ignore $SK/../../ortak/sayfa_fark.py <work>/out.pdf <work>` → yalnız `AÇILACAK` görsellerini aç, `TAŞMA` ve `BÖLÜNMÜŞ HÜCRE?` satırlarını gider. `AÇILACAK` listesinin hepsini açtıktan sonraki çalıştırmaya `--gordum` ekle; açmadan yeniden derlediysen ekleme, liste yeniden verilir. Görüntü aracının sonucu boş ya da `media removed` dönerse o görsel görülmemiş sayılır: yeniden aç; görmediğin sayfa için "temiz" deme.
     - **Kırpık şekil:** `$PY -W ignore $SK/../../ortak/sekil_kenar.py <work>/fig` → her `KENAR` satırının şeklini kaynağıyla karşılaştır; kesik yazı/çizgi varsa kesimi genişlet, komşu yazıdan kalan izi beyazlat. Küçük ölçekli temas sayfasında bu kesikler kolay kaçar.
