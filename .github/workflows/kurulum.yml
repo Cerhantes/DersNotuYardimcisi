@@ -74,4 +74,4 @@ jobs:
           test -s out/env/metin.txt
           "$PY" -W ignore ortak/envanter.py out/dn.pdf 1-2 | grep 'yeniden kullanılıyor'
           "$PY" -W ignore ortak/sayfa_fark.py out/dn.pdf out/fark | grep 'rv1.png'
-          "$PY" -W ignore ortak/sayfa_fark.py out/dn.pdf out/fark | grep 'AÇILACAK: yok'
+          "$PY" -W ignore ortak/sayfa_fark.py out/dn.pdf out/fark --gordum | grep 'AÇILACAK: yok'
