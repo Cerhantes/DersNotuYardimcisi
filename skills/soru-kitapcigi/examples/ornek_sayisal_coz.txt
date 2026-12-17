@@ -1,18 +1,21 @@
 %%%% 2.1
-\sik{a} Isı iletimi tek boyutlu ve sürekli kabul edilir; Fourier yasası düzlem duvara uygulanır:
+Bu soru düzlem duvarda ısı iletimidir. Isı, sıcak yüzden soğuk yüze katı içinden iletimle geçer ve miktarını Fourier yasası belirler. Önce bağıntıyı kurup sayıları yerine koyacak, sonra kalınlığın etkisini aynı bağıntıdan okuyacağız.
+\sik{a} Duvarın iki yüzünün sıcaklıkları zamanla değişmediğinden ısı geçişi süreklidir. Duvar kalınlığı yüzey boyutlarının yanında küçük olduğundan ısı yalnız kalınlık doğrultusunda, tek boyutta akar. Bu iki kabulle Fourier yasası düzlem duvar için şu biçimi alır:
 \[ Q = k A \frac{\Delta T}{L} \]
-Verilen değerler yerine konur:
+Burada $k$ malzemenin ısıyı ne kadar kolay ilettiğini gösteren ısıl iletkenlik, $A$ ısının geçtiği yüzey alanı, $\Delta T$ iki yüz arasındaki sıcaklık farkı, $L$ ise ısının katettiği kalınlıktır. Isı akışını sıcaklık farkı sürükler, kalınlık ise ona direnç gösterir. Verilen değerler yerine konur:
 \[ Q = 0{,}7 \times 10 \times \frac{20}{0{,}2} \]
 \[ \boxed{Q = 700 \text{ W}} \]
-\sik{b} Isı, kalınlıkla ters orantılı olduğundan kalınlık iki katına çıkınca yarıya iner:
+\sik{b} Bağıntıda $L$ paydada olduğundan ısı geçişi kalınlıkla ters orantılıdır. Öteki büyüklükler değişmediği için yeniden hesaplamaya gerek yoktur: kalınlık iki katına çıkınca ısı yarıya iner.
 \[ \boxed{Q = 350 \text{ W}} \]
-\kontrol{$350 = 700/2$; kalın duvar daha az ısı kaybettirir.}
+\kontrol{$350 = 700/2$. Isının katettiği yol uzadıkça duvarın direnci artar; yalıtımın kalınlaştırılması bu yüzden ısı kaybını azaltır.}
 
 %%%% 3.1
-\adim{1}{Isıl dirençler} Katmanlar seri olduğundan dirençleri toplanır:
+Duvar iki farklı malzemenin üst üste konmasıyla oluştuğundan bu soru bileşik duvar problemidir. Isı aynı yolu sırayla iki katmandan geçerek izler; bu yüzden katmanlar, elektrikteki seri dirençler gibi davranır. Önce toplam ısıl direnci, sonra ısı geçişini bulacağız.
+\adim{1}{Isıl dirençler} Tek bir katman için Fourier yasası $Q = \Delta T / R$ biçiminde yazılabilir; burada $R = L/(kA)$ katmanın ısıl direncidir ve ısının o katmandan geçerken karşılaştığı zorluğu gösterir. Isı iki katmandan arka arkaya geçtiği için dirençler toplanır:
 \[ R_{\text{top}} = \frac{L_1}{k_1 A} + \frac{L_2}{k_2 A} = 0{,}0286 + 0{,}125 \]
 \[ \boxed{R_{\text{top}} = 0{,}154 \text{ K/W}} \]
-\adim{2}{Isı geçişi} Sıcaklık farkı toplam dirence bölünür:
+Yalıtımın direnci tuğlanınkinin dört katından fazladır: ısıl iletkenliği çok düşük olduğundan ince olmasına rağmen direncin büyük kısmını o taşır.
+\adim{2}{Isı geçişi} Toplam direnç bilindiğinde duvar tek bir direnç gibi ele alınır. İki dış yüz arasındaki sıcaklık farkı bu dirence bölünerek ısı geçişi bulunur:
 \[ Q = \frac{\Delta T}{R_{\text{top}}} = \frac{20}{0{,}1536} \]
 \[ \boxed{Q = 130 \text{ W}} \]
-\kontrol{Direncin büyük kısmı yalıtımdadır; bu yüzden ısı kaybı yalıtımsız duvardaki 700 W'tan çok küçüktür.}
+\kontrol{Yalıtımsız tuğla duvardan 700 W geçiyordu; 5 cm yalıtım ısı kaybını beşte birin altına indirir. Yalıtımın etkisi kalınlığından çok, ısıl iletkenliğinin küçük olmasından gelir.}

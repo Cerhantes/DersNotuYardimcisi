@@ -29,7 +29,7 @@ Aşama 1 bitince kullanıcıya yeni oturumda (`/clear`) "`<.kaynak yolu>` klasö
    | Çizim ya da yorum (şıksız sözel soru: `{'': None}`) | `{'a': None}`: kutu aranmaz |
    | Şıksız soru | `{'': [...]}` |
 
-   Sonucu sorunun istediği birimde yaz (km/saat isteniyorsa m/s değil). Yönerge kısa tutulur: kullanılacak bağıntı, kabuller, iterasyon tablosunun satırları, şekilden okunan bilgi, gerekiyorsa `NOT yaz:`. Aynı çizim birkaç soruda geçiyorsa `kitap(makro=...)` ile bir kez tanımla, yönergede adını ver.
+   Sonucu sorunun istediği birimde yaz (km/saat isteniyorsa m/s değil). Yönerge kısa tutulur: kullanılacak bağıntı, kabuller ve gerekçeleri, yöntemin neden seçildiği (çözüm bunları anlatacak), iterasyon tablosunun satırları, şekilden okunan bilgi, gerekiyorsa `NOT yaz:`. Aynı çizim birkaç soruda geçiyorsa `kitap(makro=...)` ile bir kez tanımla, yönergede adını ver.
 5. **Çözümler:** kimin yazacağı `SKILL.md` 3. adımda sorulup `sorular.json`'da `cozen` olarak kaydedildi; ona uy. Kayıt yoksa (eski iş) 3. adımdaki gibi `--gemini-var` ile bak ve `AskUserQuestion` ile sor. Önceki bir işteki izin bu işe geçmez.
    - Gemini: `PYTHONPATH=$SK/scripts $PY -W ignore $SK/scripts/cozdur.py <work> --model gemini-4-neon-high` (arka planda çalıştır). Kişisel bilgi, sınav kâğıdındaki ad ve numara soru metnine yazılmaz.
    - Claude: `$SK/COZUM_KURALI.md`'yi oku, çözümleri beşer beşer `<work>/coz/001.txt`, `002.txt`… dosyalarına Write ile yaz (kalıp `examples/ornek_sayisal_coz.txt`).
