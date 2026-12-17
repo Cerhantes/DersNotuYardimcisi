@@ -145,6 +145,14 @@ class Is(unittest.TestCase):
                 cozdur.main()
         self.assertIn('Claude yazar', str(h.exception))
 
+    def test_gemini_var_mi(self):
+        for yol, beklenen in (('/x/agy', 'GEMINI: VAR /x/agy'), (None, 'GEMINI: YOK')):
+            out = io.StringIO()
+            with mock.patch.object(sys, 'argv', ['cozdur.py', '--gemini-var']), mock.patch('shutil.which', return_value=yol), \
+                    contextlib.redirect_stdout(out):
+                cozdur.main()
+            self.assertEqual(out.getvalue().strip(), beklenen)
+
     @unittest.skipUnless(tectonic_bul.bul(), 'tectonic kurulu değil')
     def test_derleme(self):
         uzun = ''.join('Bu satır sayfayı dolduran bir cümledir, sonra denklem gelir: \\[ x_{%d} = \\frac{a}{b} \\]\n' % i for i in range(13))

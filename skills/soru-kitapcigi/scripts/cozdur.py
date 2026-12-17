@@ -3,6 +3,8 @@
 python -W ignore cozdur.py <work> --model gemini-4-neon-high [--yalniz 6.83,6.84]
     Gemini (agy komut satırı) beşerli gruplar halinde yazar -> <work>/coz/NN.txt; eksik kalanları bir kez daha ister.
     Soru metinleri Google'a gider: önce kullanıcıya sorulmuş olmalı.
+python -W ignore cozdur.py --gemini-var
+    Gemini kullanılabilir mi: 'GEMINI: VAR <yol>' ya da 'GEMINI: YOK'. Hiçbir şey göndermez.
 python -W ignore cozdur.py <work> --istem [--yalniz ...]
     Hiçbir yere göndermez; istemi basar (çözümü Claude'un kendisi yazacaksa).
 --model verilince yalnız çözümü olmayan sorular istenir; --yalniz verilen sorular çözümü olsa da yeniden yazılır.
@@ -45,11 +47,18 @@ def gonder(work, v, no, nolar, model):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument('work')
+    a.add_argument('work', nargs='?')
+    a.add_argument('--gemini-var', action='store_true')
     a.add_argument('--model')
     a.add_argument('--istem', action='store_true')
     a.add_argument('--yalniz', default='')
     a = a.parse_args()
+    if a.gemini_var:
+        yol = shutil.which('agy')
+        print('GEMINI: VAR ' + yol if yol else 'GEMINI: YOK')
+        return
+    if not a.work:
+        sys.exit('<work> gerekli')
     work = os.path.abspath(a.work)
     v = yukle(work)
     sec = [x for x in re.split(r'[,\s]+', a.yalniz) if x]

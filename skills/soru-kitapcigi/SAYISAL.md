@@ -30,7 +30,7 @@ Aşama 1 bitince kullanıcıya yeni oturumda (`/clear`) "`<.kaynak yolu>` klasö
    | Şıksız soru | `{'': [...]}` |
 
    Sonucu sorunun istediği birimde yaz (km/saat isteniyorsa m/s değil). Yönerge kısa tutulur: kullanılacak bağıntı, kabuller, iterasyon tablosunun satırları, şekilden okunan bilgi, gerekiyorsa `NOT yaz:`. Aynı çizim birkaç soruda geçiyorsa `kitap(makro=...)` ile bir kez tanımla, yönergede adını ver.
-5. **Çözümler:** kimin yazacağını `AskUserQuestion` ile sor. Seçenekler: Gemini (token tasarrufu; soru metinleri Google'a gider; `agy` komutu kuruluysa göster) ya da Claude. Kullanıcı o işte zaten söylediyse sorma. Önceki işteki izin bu işe geçmez.
+5. **Çözümler:** kimin yazacağı `SKILL.md` 3. adımda sorulup `sorular.json`'da `cozen` olarak kaydedildi; ona uy. Kayıt yoksa (eski iş) 3. adımdaki gibi `--gemini-var` ile bak ve `AskUserQuestion` ile sor. Önceki bir işteki izin bu işe geçmez.
    - Gemini: `PYTHONPATH=$SK/scripts $PY -W ignore $SK/scripts/cozdur.py <work> --model gemini-4-neon-high` (arka planda çalıştır). Kişisel bilgi, sınav kâğıdındaki ad ve numara soru metnine yazılmaz.
    - Claude: `$SK/COZUM_KURALI.md`'yi oku, çözümleri beşer beşer `<work>/coz/001.txt`, `002.txt`… dosyalarına Write ile yaz (kalıp `examples/ornek_sayisal_coz.txt`).
 6. **Derle:** `PYTHONPATH=$SK/scripts $PY -W ignore $SK/scripts/sayisal_derle.py <work> <work>/out.pdf`. Önce sonuçları şık şık karşılaştırır, `ENGEL` varsa derlemez.
